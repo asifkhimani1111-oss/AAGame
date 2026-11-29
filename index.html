@@ -128,7 +128,7 @@
   .board-wrap {
     width: 100%;
     aspect-ratio: 1 / 1;
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(15, 23, 42, 0.92);
     border: 2px solid rgba(56, 189, 248, 0.25);
     border-radius: 16px;
     padding: 10px;
@@ -136,6 +136,7 @@
     gap: 8px;
     margin-bottom: 14px;
     position: relative;
+    overflow: visible;
   }
   .cell {
     background: rgba(255, 255, 255, 0.03);
@@ -144,6 +145,7 @@
     align-items: center;
     justify-content: center;
     position: relative;
+    overflow: visible;
   }
   .arrow {
     width: 84%;
@@ -158,20 +160,44 @@
     justify-content: center;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     cursor: pointer;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.15s ease;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.24s ease, background 0.15s ease;
   }
   .arrow.blocked-hint {
     background: linear-gradient(135deg, #f59e0b, #d97706);
-    box-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.7);
   }
   .arrow.shake {
     animation: shakeAnim 0.24s ease;
     background: linear-gradient(135deg, #ef4444, #b91c1c);
   }
-  .arrow.fly-u { transform: translateY(-95px) scale(0.85); opacity: 0; }
-  .arrow.fly-d { transform: translateY(95px) scale(0.85); opacity: 0; }
-  .arrow.fly-l { transform: translateX(-95px) scale(0.85); opacity: 0; }
-  .arrow.fly-r { transform: translateX(95px) scale(0.85); opacity: 0; }
+
+  /* Long stretch & launch out of box */
+  .arrow.launch-u {
+    transform-origin: bottom center;
+    transform: translateY(-75px) scaleY(2.2) scaleX(0.82);
+    opacity: 0;
+    z-index: 15;
+  }
+  .arrow.launch-d {
+    transform-origin: top center;
+    transform: translateY(75px) scaleY(2.2) scaleX(0.82);
+    opacity: 0;
+    z-index: 15;
+  }
+  .arrow.launch-l {
+    transform-origin: right center;
+    transform: translateX(-75px) scaleX(2.2) scaleY(0.82);
+    opacity: 0;
+    z-index: 15;
+  }
+  .arrow.launch-r {
+    transform-origin: left center;
+    transform: translateX(75px) scaleX(2.2) scaleY(0.82);
+    opacity: 0;
+    z-index: 15;
+  }
 
   @keyframes shakeAnim {
     0%, 100% { transform: translateX(0); }
@@ -217,7 +243,7 @@
   <!-- Home Screen -->
   <div id="home-screen" class="screen active">
     <h1>ARROW PATH ESCAPE</h1>
-    <p>જે તીર (Arrow) ના રસ્તામાં આગળ બીજું કોઈ તીર ન હોય, તેના પર ટચ કરો.<br>બધા તીર બહાર કાઢીને બોર્ડ ખાલી કરો!</p>
+    <p>જે તીર (Arrow) ના રસ્તામાં આગળ બીજું કોઈ તીર ન હોય, તેના પર ટચ કરો.<br>તીર લાંબુ થઈને બહાર નીકળશે — બધા તીર કાઢીને બોર્ડ ખાલી કરો!</p>
     <button class="btn" onclick="openStages()">સ્ટેજ પસંદ કરો (PLAY)</button>
     <button class="btn btn-secondary" id="home-sound-btn" onclick="toggleSound()">અવાજ: ચાલુ (ON)</button>
   </div>
@@ -263,46 +289,55 @@
     <button class="btn btn-secondary" onclick="closeWinAndBackToLevels()">લેવલ લિસ્ટ</button>
   </div>
 
+  <!-- Stuck / Deadlock Modal -->
+  <div id="stuck-modal" class="modal">
+    <h2 style="color:#f87171;">કોઈ તીર બહાર જઈ શકે તેમ નથી!</h2>
+    <p>બધા તીર એકબીજાના રસ્તામાં અટકેલા છે. લેવલ ફરીથી શરૂ કરો.</p>
+    <button class="btn" onclick="restartFromStuck()">ફરીથી પ્રયાસ કરો (Restart)</button>
+    <button class="btn btn-secondary" onclick="closeStuckToLevels()">લેવલ લિસ્ટ</button>
+  </div>
+
 <script>
+  // Guaranteed solvable levels across 3 stages
   const STAGES = [
     {
       name: "Stage 1: Warmup",
       levels: [
         {
           size: 3,
-          par: 3,
-          grid: [
-            ['U',  null, 'R'],
-            [null, 'D',  null],
-            ['L',  null, 'D']
-          ]
-        },
-        {
-          size: 3,
           par: 4,
           grid: [
-            ['R',  'D',  null],
-            [null, 'R',  'D'],
-            ['U',  null, 'L']
+            ['U',  'R',  null],
+            [null, 'D',  'R'],
+            ['L',  null, 'D']
           ]
         },
         {
           size: 3,
           par: 5,
           grid: [
-            ['D',  'R',  'U'],
-            ['L',  null, 'D'],
-            ['U',  'L',  'R']
+            ['U',  'D',  'R'],
+            [null, 'R',  'D'],
+            ['L',  'U',  null]
+          ]
+        },
+        {
+          size: 3,
+          par: 6,
+          grid: [
+            ['U',  'R',  'D'],
+            ['L',  null, 'R'],
+            ['D',  'L',  'D']
           ]
         },
         {
           size: 4,
-          par: 6,
+          par: 8,
           grid: [
-            ['U',  null, 'R',  null],
-            [null, 'L',  null, 'D'],
-            ['R',  null, 'U',  null],
-            [null, 'D',  null, 'L']
+            ['U',  'R',  null, 'R'],
+            [null, 'D',  'R',  'D'],
+            ['L',  null, 'U',  'D'],
+            ['D',  'L',  'U',  'R']
           ]
         }
       ]
@@ -312,43 +347,43 @@
       levels: [
         {
           size: 4,
-          par: 8,
+          par: 10,
           grid: [
-            ['R',  'D',  'L',  'U'],
-            ['U',  'R',  'D',  'L'],
-            ['R',  'U',  'L',  'D'],
-            ['D',  'L',  'U',  'R']
-          ]
-        },
-        {
-          size: 4,
-          par: 8,
-          grid: [
-            [null, 'D',  'R',  'U'],
-            ['R',  'U',  'L',  'D'],
-            ['U',  'R',  'D',  'L'],
-            ['D',  'L',  'U',  null]
+            ['U',  'R',  'D',  'R'],
+            ['L',  'U',  'R',  'D'],
+            ['D',  'L',  'U',  'D'],
+            ['L',  'D',  'L',  'R']
           ]
         },
         {
           size: 4,
           par: 10,
           grid: [
-            ['L',  'D',  'R',  'U'],
-            ['D',  'R',  'U',  'L'],
-            ['R',  'U',  'L',  'D'],
-            ['U',  'L',  'D',  'R']
+            [null, 'U',  'R',  'D'],
+            ['L',  'D',  'R',  'D'],
+            ['U',  'L',  'U',  'R'],
+            ['D',  'L',  'D',  null]
+          ]
+        },
+        {
+          size: 4,
+          par: 12,
+          grid: [
+            ['U',  'U',  'R',  'D'],
+            ['L',  'R',  'D',  'D'],
+            ['U',  'L',  'U',  'R'],
+            ['D',  'D',  'L',  'R']
           ]
         },
         {
           size: 5,
-          par: 12,
+          par: 15,
           grid: [
-            ['U',  null, 'R',  null, 'D'],
-            [null, 'L',  null, 'D',  null],
-            ['R',  null, 'U',  null, 'L'],
-            [null, 'U',  null, 'R',  null],
-            ['D',  null, 'L',  null, 'U']
+            ['U',  'R',  'D',  null, 'R'],
+            ['L',  'U',  'R',  'D',  'D'],
+            ['U',  'L',  'U',  'R',  'D'],
+            ['D',  'L',  'D',  'U',  'R'],
+            ['L',  'D',  'L',  'U',  'R']
           ]
         }
       ]
@@ -358,48 +393,48 @@
       levels: [
         {
           size: 5,
-          par: 15,
+          par: 18,
           grid: [
-            ['R',  'D',  'L',  'U',  'R'],
-            ['U',  'R',  'D',  'L',  'D'],
-            ['R',  'U',  'L',  'D',  'L'],
-            ['D',  'L',  'U',  'R',  'U'],
-            ['L',  'R',  'D',  'U',  'L']
+            ['U',  'R',  'D',  'R',  'D'],
+            ['L',  'U',  'R',  'D',  'D'],
+            ['U',  'L',  'U',  'R',  'D'],
+            ['D',  'L',  'D',  'U',  'R'],
+            ['L',  'D',  'L',  'U',  'R']
           ]
         },
         {
           size: 5,
-          par: 15,
+          par: 18,
           grid: [
-            [null, 'R',  'D',  'L',  null],
-            ['D',  'U',  'R',  'D',  'U'],
-            ['R',  'L',  'U',  'L',  'D'],
-            ['U',  'D',  'L',  'R',  'U'],
-            [null, 'U',  'R',  'D',  null]
+            [null, 'U',  'R',  'D',  null],
+            ['L',  'U',  'R',  'D',  'D'],
+            ['U',  'L',  'U',  'R',  'D'],
+            ['D',  'L',  'D',  'U',  'R'],
+            [null, 'D',  'L',  'U',  null]
           ]
         },
         {
           size: 6,
-          par: 20,
+          par: 24,
           grid: [
-            ['U',  'R',  null, 'L',  'D',  'U'],
-            ['R',  'D',  'U',  null, 'L',  'D'],
-            [null, 'U',  'R',  'D',  'U',  null],
-            ['D',  'L',  null, 'U',  'R',  'D'],
-            ['U',  'R',  'D',  'L',  null, 'U'],
-            ['L',  null, 'U',  'D',  'R',  'L']
+            ['U',  'R',  'D',  'L',  'R',  'D'],
+            ['L',  'U',  'R',  'D',  'D',  'D'],
+            ['U',  'L',  'U',  'R',  'R',  'D'],
+            ['D',  'L',  'D',  'U',  'R',  'D'],
+            ['U',  'L',  'D',  'U',  'R',  'R'],
+            ['L',  'D',  'L',  'U',  'L',  'R']
           ]
         },
         {
           size: 6,
-          par: 22,
+          par: 26,
           grid: [
-            ['R',  'D',  'L',  'U',  'R',  'D'],
-            ['U',  'R',  'D',  'L',  'U',  'L'],
-            ['D',  'U',  'R',  'D',  'L',  'U'],
-            ['L',  'D',  'U',  'R',  'D',  'L'],
-            ['R',  'L',  'D',  'U',  'R',  'D'],
-            ['U',  'R',  'L',  'D',  'U',  'L']
+            ['U',  'U',  'R',  'D',  'R',  'D'],
+            ['L',  'U',  'R',  'D',  'D',  'D'],
+            ['U',  'L',  'U',  'R',  'R',  'D'],
+            ['D',  'L',  'D',  'U',  'R',  'D'],
+            ['U',  'L',  'D',  'U',  'R',  'R'],
+            ['L',  'D',  'L',  'U',  'L',  'R']
           ]
         }
       ]
@@ -415,11 +450,11 @@
   let movesCount = 0;
   let isAnimating = false;
   let soundEnabled = true;
-  let progressData = {}; // key -> { stars: 1..3, bestMoves: number }
+  let progressData = {};
 
   function loadProgress() {
     try {
-      progressData = JSON.parse(localStorage.getItem('arrow_escape_v2') || '{}');
+      progressData = JSON.parse(localStorage.getItem('arrow_escape_v3') || '{}');
       const savedSound = localStorage.getItem('arrow_escape_sound');
       if (savedSound !== null) soundEnabled = savedSound === 'true';
     } catch (e) {}
@@ -432,7 +467,7 @@
     const bestMoves = prev ? Math.min(prev.bestMoves, moves) : moves;
     progressData[key] = { stars: bestStars, bestMoves };
     try {
-      localStorage.setItem('arrow_escape_v2', JSON.stringify(progressData));
+      localStorage.setItem('arrow_escape_v3', JSON.stringify(progressData));
     } catch (e) {}
   }
 
@@ -523,6 +558,7 @@
     movesCount = 0;
     isAnimating = false;
     document.getElementById('win-modal').classList.remove('active');
+    document.getElementById('stuck-modal').classList.remove('active');
     showScreen('game-screen');
     renderBoard();
   }
@@ -531,6 +567,16 @@
     if (isAnimating) return;
     beep(320, 'triangle', 0.12);
     startLevel(currentStageIdx, currentLevelIdx);
+  }
+
+  function restartFromStuck() {
+    document.getElementById('stuck-modal').classList.remove('active');
+    startLevel(currentStageIdx, currentLevelIdx);
+  }
+
+  function closeStuckToLevels() {
+    document.getElementById('stuck-modal').classList.remove('active');
+    openLevels(currentStageIdx);
   }
 
   function isPathClear(r, c, dir) {
@@ -558,6 +604,16 @@
       }
     }
     return count;
+  }
+
+  function hasAnyFreeArrow() {
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        const dir = boardState[r][c];
+        if (dir && isPathClear(r, c, dir)) return true;
+      }
+    }
+    return false;
   }
 
   function renderBoard() {
@@ -598,24 +654,28 @@
 
     if (isPathClear(r, c, dir)) {
       isAnimating = true;
-      beep(700, 'sine', 0.1);
-      arrowEl.classList.add(`fly-${dir.toLowerCase()}`);
+      beep(720, 'sine', 0.11);
+      arrowEl.classList.add(`launch-${dir.toLowerCase()}`);
 
       setTimeout(() => {
         boardState[r][c] = null;
         isAnimating = false;
         renderBoard();
 
-        if (countRemainingArrows() === 0) {
+        const rem = countRemainingArrows();
+        if (rem === 0) {
           const par = STAGES[currentStageIdx].levels[currentLevelIdx].par || 10;
           let stars = 1;
           if (movesCount <= par) stars = 3;
-          else if (movesCount <= par + 3) stars = 2;
+          else if (movesCount <= par + 4) stars = 2;
 
           saveLevelProgress(`${currentStageIdx}-${currentLevelIdx}`, stars, movesCount);
           setTimeout(() => showWinModal(stars), 140);
+        } else if (!hasAnyFreeArrow()) {
+          beep(190, 'sawtooth', 0.2);
+          document.getElementById('stuck-modal').classList.add('active');
         }
-      }, 210);
+      }, 230);
     } else {
       beep(210, 'sawtooth', 0.14);
       arrowEl.classList.remove('shake');

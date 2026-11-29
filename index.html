@@ -39,9 +39,10 @@
     font-size: 2rem;
     margin: 6px 0;
     color: #38bdf8;
+    text-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
   }
   h2 {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     margin: 6px 0 14px 0;
     color: #e2e8f0;
   }
@@ -73,8 +74,8 @@
     background: #334155;
     color: #f1f5f9;
     box-shadow: none;
-    font-size: 0.95rem;
-    padding: 10px 20px;
+    font-size: 0.92rem;
+    padding: 10px 16px;
   }
   .stage-list, .level-grid {
     display: grid;
@@ -92,7 +93,7 @@
     background: rgba(255, 255, 255, 0.06);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 12px;
-    padding: 14px;
+    padding: 13px 10px;
     color: #f8fafc;
     font-weight: 700;
     cursor: pointer;
@@ -102,9 +103,15 @@
     transform: scale(0.96);
   }
   .level-btn.done {
-    background: rgba(34, 197, 94, 0.2);
+    background: rgba(34, 197, 94, 0.16);
     border-color: #22c55e;
     color: #86efac;
+  }
+  .stars-mini {
+    display: block;
+    font-size: 0.85rem;
+    color: #facc15;
+    margin-top: 4px;
   }
   .hud {
     display: flex;
@@ -115,19 +122,20 @@
     padding: 10px 14px;
     border-radius: 12px;
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     margin-bottom: 12px;
   }
   .board-wrap {
     width: 100%;
     aspect-ratio: 1 / 1;
-    background: rgba(15, 23, 42, 0.85);
+    background: rgba(15, 23, 42, 0.9);
     border: 2px solid rgba(56, 189, 248, 0.25);
     border-radius: 16px;
     padding: 10px;
     display: grid;
     gap: 8px;
     margin-bottom: 14px;
+    position: relative;
   }
   .cell {
     background: rgba(255, 255, 255, 0.03);
@@ -138,8 +146,8 @@
     position: relative;
   }
   .arrow {
-    width: 82%;
-    height: 82%;
+    width: 84%;
+    height: 84%;
     border-radius: 10px;
     background: linear-gradient(135deg, #22c55e, #15803d);
     color: #ffffff;
@@ -150,23 +158,29 @@
     justify-content: center;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     cursor: pointer;
-    transition: transform 0.15s ease, opacity 0.15s ease;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, background 0.15s ease;
   }
   .arrow.blocked-hint {
     background: linear-gradient(135deg, #f59e0b, #d97706);
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.65);
   }
   .arrow.shake {
-    animation: shakeAnim 0.22s ease;
+    animation: shakeAnim 0.24s ease;
     background: linear-gradient(135deg, #ef4444, #b91c1c);
   }
+  .arrow.fly-u { transform: translateY(-95px) scale(0.85); opacity: 0; }
+  .arrow.fly-d { transform: translateY(95px) scale(0.85); opacity: 0; }
+  .arrow.fly-l { transform: translateX(-95px) scale(0.85); opacity: 0; }
+  .arrow.fly-r { transform: translateX(95px) scale(0.85); opacity: 0; }
+
   @keyframes shakeAnim {
     0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-5px); }
-    75% { transform: translateX(5px); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
   }
   .controls-row {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     width: 100%;
     justify-content: center;
     margin-bottom: 8px;
@@ -179,16 +193,22 @@
   .modal {
     position: fixed;
     inset: 0;
-    background: rgba(2, 6, 23, 0.88);
+    background: rgba(2, 6, 23, 0.9);
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    z-index: 20;
+    z-index: 30;
   }
   .modal.active {
     display: flex;
+  }
+  .win-stars {
+    font-size: 2.2rem;
+    color: #facc15;
+    margin: 6px 0 10px 0;
+    letter-spacing: 4px;
   }
 </style>
 </head>
@@ -199,6 +219,7 @@
     <h1>ARROW PATH ESCAPE</h1>
     <p>જે તીર (Arrow) ના રસ્તામાં આગળ બીજું કોઈ તીર ન હોય, તેના પર ટચ કરો.<br>બધા તીર બહાર કાઢીને બોર્ડ ખાલી કરો!</p>
     <button class="btn" onclick="openStages()">સ્ટેજ પસંદ કરો (PLAY)</button>
+    <button class="btn btn-secondary" id="home-sound-btn" onclick="toggleSound()">અવાજ: ચાલુ (ON)</button>
   </div>
 
   <!-- Stage Select Screen -->
@@ -210,7 +231,7 @@
 
   <!-- Level Select Screen -->
   <div id="level-screen" class="screen">
-    <h2 id="level-screen-title">Stage 1 - Levels</h2>
+    <h2 id="level-screen-title">Stage 1 - લેવલ</h2>
     <div id="level-container" class="level-grid"></div>
     <button class="btn btn-secondary" onclick="openStages()">પાછા સ્ટેજ પર</button>
   </div>
@@ -218,16 +239,17 @@
   <!-- Gameplay Screen -->
   <div id="game-screen" class="screen">
     <div class="hud">
-      <span id="hud-stage-level">Stage 1 • Lv 1</span>
-      <span>બાકી તીર: <span id="hud-left">0</span></span>
+      <span id="hud-stage-level">St 1 • Lv 1</span>
+      <span>બાકી: <span id="hud-left">0</span></span>
       <span>ચાલ: <span id="hud-moves">0</span></span>
     </div>
 
     <div id="board" class="board-wrap"></div>
 
     <div class="controls-row">
-      <button class="btn btn-secondary" onclick="findFreeArrow()">હિન્ટ (Free Arrow)</button>
-      <button class="btn btn-secondary" onclick="restartLevel()">ફરીથી (Restart)</button>
+      <button class="btn btn-secondary" onclick="findFreeArrow()">હિન્ટ</button>
+      <button class="btn btn-secondary" onclick="restartLevel()">ફરીથી</button>
+      <button class="btn btn-secondary" id="game-sound-btn" onclick="toggleSound()">🔊</button>
     </div>
     <button class="btn btn-secondary" onclick="openLevels(currentStageIdx)">લેવલ લિસ્ટ</button>
   </div>
@@ -235,20 +257,20 @@
   <!-- Win Modal -->
   <div id="win-modal" class="modal">
     <h1 id="win-heading">લેવલ પૂરું! 🎉</h1>
+    <div id="win-stars" class="win-stars">★★★</div>
     <p id="win-detail">તમે બોર્ડ સાફ કરી દીધું!</p>
     <button id="next-level-btn" class="btn" onclick="goNextLevel()">આગળનું લેવલ</button>
     <button class="btn btn-secondary" onclick="closeWinAndBackToLevels()">લેવલ લિસ્ટ</button>
   </div>
 
 <script>
-  // Directions: 'U' = Up, 'D' = Down, 'L' = Left, 'R' = Right
-  // null = empty cell
   const STAGES = [
     {
       name: "Stage 1: Warmup",
       levels: [
         {
           size: 3,
+          par: 3,
           grid: [
             ['U',  null, 'R'],
             [null, 'D',  null],
@@ -257,6 +279,7 @@
         },
         {
           size: 3,
+          par: 4,
           grid: [
             ['R',  'D',  null],
             [null, 'R',  'D'],
@@ -264,7 +287,17 @@
           ]
         },
         {
+          size: 3,
+          par: 5,
+          grid: [
+            ['D',  'R',  'U'],
+            ['L',  null, 'D'],
+            ['U',  'L',  'R']
+          ]
+        },
+        {
           size: 4,
+          par: 6,
           grid: [
             ['U',  null, 'R',  null],
             [null, 'L',  null, 'D'],
@@ -279,6 +312,7 @@
       levels: [
         {
           size: 4,
+          par: 8,
           grid: [
             ['R',  'D',  'L',  'U'],
             ['U',  'R',  'D',  'L'],
@@ -288,6 +322,7 @@
         },
         {
           size: 4,
+          par: 8,
           grid: [
             [null, 'D',  'R',  'U'],
             ['R',  'U',  'L',  'D'],
@@ -296,7 +331,18 @@
           ]
         },
         {
+          size: 4,
+          par: 10,
+          grid: [
+            ['L',  'D',  'R',  'U'],
+            ['D',  'R',  'U',  'L'],
+            ['R',  'U',  'L',  'D'],
+            ['U',  'L',  'D',  'R']
+          ]
+        },
+        {
           size: 5,
+          par: 12,
           grid: [
             ['U',  null, 'R',  null, 'D'],
             [null, 'L',  null, 'D',  null],
@@ -312,6 +358,7 @@
       levels: [
         {
           size: 5,
+          par: 15,
           grid: [
             ['R',  'D',  'L',  'U',  'R'],
             ['U',  'R',  'D',  'L',  'D'],
@@ -322,6 +369,7 @@
         },
         {
           size: 5,
+          par: 15,
           grid: [
             [null, 'R',  'D',  'L',  null],
             ['D',  'U',  'R',  'D',  'U'],
@@ -332,6 +380,7 @@
         },
         {
           size: 6,
+          par: 20,
           grid: [
             ['U',  'R',  null, 'L',  'D',  'U'],
             ['R',  'D',  'U',  null, 'L',  'D'],
@@ -340,40 +389,71 @@
             ['U',  'R',  'D',  'L',  null, 'U'],
             ['L',  null, 'U',  'D',  'R',  'L']
           ]
+        },
+        {
+          size: 6,
+          par: 22,
+          grid: [
+            ['R',  'D',  'L',  'U',  'R',  'D'],
+            ['U',  'R',  'D',  'L',  'U',  'L'],
+            ['D',  'U',  'R',  'D',  'L',  'U'],
+            ['L',  'D',  'U',  'R',  'D',  'L'],
+            ['R',  'L',  'D',  'U',  'R',  'D'],
+            ['U',  'R',  'L',  'D',  'U',  'L']
+          ]
         }
       ]
     }
   ];
 
-  const DIR_SYMBOL = {
-    'U': '↑',
-    'D': '↓',
-    'L': '←',
-    'R': '→'
-  };
+  const DIR_SYMBOL = { 'U': '↑', 'D': '↓', 'L': '←', 'R': '→' };
 
   let currentStageIdx = 0;
   let currentLevelIdx = 0;
   let boardState = [];
   let gridSize = 3;
   let movesCount = 0;
-  let completedSet = new Set();
+  let isAnimating = false;
+  let soundEnabled = true;
+  let progressData = {}; // key -> { stars: 1..3, bestMoves: number }
 
   function loadProgress() {
     try {
-      const saved = JSON.parse(localStorage.getItem('arrow_escape_done') || '[]');
-      completedSet = new Set(saved);
+      progressData = JSON.parse(localStorage.getItem('arrow_escape_v2') || '{}');
+      const savedSound = localStorage.getItem('arrow_escape_sound');
+      if (savedSound !== null) soundEnabled = savedSound === 'true';
+    } catch (e) {}
+    updateSoundButtons();
+  }
+
+  function saveLevelProgress(key, stars, moves) {
+    const prev = progressData[key];
+    const bestStars = prev ? Math.max(prev.stars, stars) : stars;
+    const bestMoves = prev ? Math.min(prev.bestMoves, moves) : moves;
+    progressData[key] = { stars: bestStars, bestMoves };
+    try {
+      localStorage.setItem('arrow_escape_v2', JSON.stringify(progressData));
     } catch (e) {}
   }
 
-  function saveProgress(key) {
-    completedSet.add(key);
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
     try {
-      localStorage.setItem('arrow_escape_done', JSON.stringify([...completedSet]));
+      localStorage.setItem('arrow_escape_sound', String(soundEnabled));
     } catch (e) {}
+    updateSoundButtons();
+    if (soundEnabled) beep(620, 'sine', 0.08);
+  }
+
+  function updateSoundButtons() {
+    const homeBtn = document.getElementById('home-sound-btn');
+    const gameBtn = document.getElementById('game-sound-btn');
+    if (homeBtn) homeBtn.innerText = soundEnabled ? 'અવાજ: ચાલુ (ON)' : 'અવાજ: બંધ (OFF)';
+    if (gameBtn) gameBtn.innerText = soundEnabled ? '🔊' : '🔇';
   }
 
   function beep(freq = 540, type = 'sine', dur = 0.09) {
+    if (!soundEnabled) return;
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = ctx.createOscillator();
@@ -399,12 +479,17 @@
     container.innerHTML = '';
     STAGES.forEach((st, sIdx) => {
       let doneCount = 0;
+      let totalStars = 0;
       st.levels.forEach((_, lIdx) => {
-        if (completedSet.has(`${sIdx}-${lIdx}`)) doneCount++;
+        const p = progressData[`${sIdx}-${lIdx}`];
+        if (p) {
+          doneCount++;
+          totalStars += p.stars;
+        }
       });
       const card = document.createElement('button');
       card.className = 'stage-card';
-      card.innerHTML = `${st.name}<br><small style="color:#94a3b8;">પૂરા થયેલા લેવલ: ${doneCount} / ${st.levels.length}</small>`;
+      card.innerHTML = `${st.name}<br><small style="color:#94a3b8;">લેવલ: ${doneCount}/${st.levels.length} • ★ ${totalStars}/${st.levels.length * 3}</small>`;
       card.onclick = () => openLevels(sIdx);
       container.appendChild(card);
     });
@@ -419,9 +504,10 @@
     container.innerHTML = '';
     st.levels.forEach((_, lIdx) => {
       const btn = document.createElement('button');
-      const isDone = completedSet.has(`${sIdx}-${lIdx}`);
-      btn.className = `level-btn ${isDone ? 'done' : ''}`;
-      btn.innerText = `Level ${lIdx + 1}${isDone ? ' ✓' : ''}`;
+      const p = progressData[`${sIdx}-${lIdx}`];
+      const starsStr = p ? '★'.repeat(p.stars) + '☆'.repeat(3 - p.stars) : '☆☆☆';
+      btn.className = `level-btn ${p ? 'done' : ''}`;
+      btn.innerHTML = `Lv ${lIdx + 1}<span class="stars-mini">${starsStr}</span>`;
       btn.onclick = () => startLevel(sIdx, lIdx);
       container.appendChild(btn);
     });
@@ -435,12 +521,14 @@
     gridSize = lvlData.size;
     boardState = lvlData.grid.map(row => [...row]);
     movesCount = 0;
+    isAnimating = false;
     document.getElementById('win-modal').classList.remove('active');
     showScreen('game-screen');
     renderBoard();
   }
 
   function restartLevel() {
+    if (isAnimating) return;
     beep(320, 'triangle', 0.12);
     startLevel(currentStageIdx, currentLevelIdx);
   }
@@ -455,9 +543,7 @@
     let nr = r + dr;
     let nc = c + dc;
     while (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize) {
-      if (boardState[nr][nc] !== null) {
-        return false; // Another arrow blocks the path
-      }
+      if (boardState[nr][nc] !== null) return false;
       nr += dr;
       nc += dc;
     }
@@ -503,6 +589,7 @@
   }
 
   function handleArrowTap(r, c, arrowEl) {
+    if (isAnimating) return;
     const dir = boardState[r][c];
     if (!dir) return;
 
@@ -510,14 +597,25 @@
     document.getElementById('hud-moves').innerText = movesCount;
 
     if (isPathClear(r, c, dir)) {
-      beep(680, 'sine', 0.1);
-      boardState[r][c] = null;
-      renderBoard();
+      isAnimating = true;
+      beep(700, 'sine', 0.1);
+      arrowEl.classList.add(`fly-${dir.toLowerCase()}`);
 
-      if (countRemainingArrows() === 0) {
-        saveProgress(`${currentStageIdx}-${currentLevelIdx}`);
-        setTimeout(showWinModal, 220);
-      }
+      setTimeout(() => {
+        boardState[r][c] = null;
+        isAnimating = false;
+        renderBoard();
+
+        if (countRemainingArrows() === 0) {
+          const par = STAGES[currentStageIdx].levels[currentLevelIdx].par || 10;
+          let stars = 1;
+          if (movesCount <= par) stars = 3;
+          else if (movesCount <= par + 3) stars = 2;
+
+          saveLevelProgress(`${currentStageIdx}-${currentLevelIdx}`, stars, movesCount);
+          setTimeout(() => showWinModal(stars), 140);
+        }
+      }, 210);
     } else {
       beep(210, 'sawtooth', 0.14);
       arrowEl.classList.remove('shake');
@@ -527,6 +625,7 @@
   }
 
   function findFreeArrow() {
+    if (isAnimating) return;
     document.querySelectorAll('.arrow.blocked-hint').forEach(el => el.classList.remove('blocked-hint'));
     for (let r = 0; r < gridSize; r++) {
       for (let c = 0; c < gridSize; c++) {
@@ -543,13 +642,14 @@
     }
   }
 
-  function showWinModal() {
+  function showWinModal(stars) {
     beep(880, 'sine', 0.2);
     const st = STAGES[currentStageIdx];
     const hasNextLevel = (currentLevelIdx + 1) < st.levels.length || (currentStageIdx + 1) < STAGES.length;
 
     document.getElementById('win-heading').innerText = `Level ${currentLevelIdx + 1} પૂરું! 🎉`;
-    document.getElementById('win-detail').innerText = `${st.name} • કુલ ચાલ: ${movesCount}`;
+    document.getElementById('win-stars').innerText = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    document.getElementById('win-detail').innerText = `${st.name} • ચાલ: ${movesCount}`;
     document.getElementById('next-level-btn').style.display = hasNextLevel ? 'inline-block' : 'none';
     document.getElementById('win-modal').classList.add('active');
   }

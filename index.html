@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Color Grid Puzzle</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  .screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 420px;
+    padding: 20px;
+    text-align: center;
+  }
+  .screen.active {
+    display: flex;
+  }
+  h1 {
+    font-size: 2.2rem;
+    margin-bottom: 10px;
+    color: #4ecca3;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+  p {
+    color: #cbd5e1;
+    font-size: 1rem;
+    line-height: 1.5;
+    margin-bottom: 25px;
+  }
+  .btn {
+    background: #4ecca3;
+    color: #1a1a2e;
+    border: none;
+    padding: 15px 35px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(78, 204, 163, 0.3);
+    transition: transform 0.1s;
+    margin: 8px;
+    width: 80%;
+    max-width: 260px;
+  }
+  .btn:active {
+    transform: scale(0.95);
+  }
+  .btn-secondary {
+    background: #334155;
+    color: #ffffff;
+    box-shadow: none;
+    font-size: 1rem;
+    padding: 12px 25px;
+  }
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.08);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+  .grid {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: rgba(255,255,255,0.05);
+    padding: 12px;
+    border-radius: 16px;
+    margin-bottom: 20px;
+  }
+  .tile {
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.1s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+  }
+  .tile:active {
+    transform: scale(0.92);
+  }
+  /* Colors: 0 = Red, 1 = Blue, 2 = Green (Target) */
+  .color-0 { background-color: #ef4444; }
+  .color-1 { background-color: #3b82f6; }
+  .color-2 { background-color: #22c55e; }
+
+  .legend {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 0.9rem;
+    color: #94a3b8;
+    margin-bottom: 15px;
+  }
+  .dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.9);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+  }
+  .modal.active {
+    display: flex;
+  }
+</style>
+</head>
+<body>
+
+  <!-- 1. Main Menu Screen -->
+  <div id="menu-screen" class="screen active">
+    <h1>COLOR GRID</h1>
+    <p>બધા બ્લોક્સને <b>લીલા (Green)</b> રંગના બનાવો!<br>કોઈ પણ બ્લોક પર ટચ કરવાથી તેનો અને તેની બાજુના બ્લોક્સનો રંગ બદલાશે.</p>
+    <button class="btn" onclick="startGame(1)">રમત શરૂ કરો (PLAY)</button>
+  </div>
+
+  <!-- 2. Gameplay Screen -->
+  <div id="game-screen" class="screen">
+    <div class="hud">
+      <span>લેવલ: <span id="level-num">1</span> / 3</span>
+      <span>ચાલ (Moves): <span id="moves-num">0</span></span>
+    </div>
+
+    <div class="legend">
+      <span>રંગ ક્રમ:</span>
+      <span class="dot color-0"></span> લાલ →
+      <span class="dot color-1"></span> વાદળી →
+      <span class="dot color-2"></span> લીલો (ટાર્ગેટ)
+    </div>
+
+    <div id="grid-container" class="grid"></div>
+
+    <button class="btn btn-secondary" onclick="restartLevel()">ફરીથી પ્રયાસ કરો (Restart)</button>
+    <button class="btn btn-secondary" onclick="showMenu()">મેઈન મેનૂ</button>
+  </div>
+
+  <!-- 3. Level Complete Modal -->
+  <div id="win-modal" class="modal">
+    <h1 id="win-title">લેવલ પૂરું થયું! 🎉</h1>
+    <p id="win-msg">તમે બધા બ્લોક્સ લીલા કરી દીધા!</p>
+    <button id="next-btn" class="btn" onclick="nextLevel()">આગળનું લેવલ</button>
+    <button class="btn btn-secondary" onclick="showMenu()">મેઈન મેનૂ</button>
+  </div>
+
+<script>
+  // Level Definitions (0 = Red, 1 = Blue, 2 = Green)
+  const LEVELS = [
+    {
+      size: 3,
+      // Easy 3x3
+      board: [
+        2, 1, 2,
+        1, 1, 1,
+        2, 1, 2
+      ]
+    },
+    {
+      size: 3,
+      // Medium 3x3
+      board: [
+        0, 2, 0,
+        2, 1, 2,
+        0, 2, 0
+      ]
+    },
+    {
+      size: 4,
+      // Challenge 4x4
+      board: [
+        2, 1, 1, 2,
+        1, 0, 0, 1,
+        1, 0, 0, 1,
+        2, 1, 1, 2
+      ]
+    }
+  ];
+
+  let currentLevel = 1;
+  let moves = 0;
+  let gridSize = 3;
+  let currentBoard = [];
+
+  // Simple Sound Effect using Web Audio API (No external files needed)
+  function playTone(freq, type = 'sine', duration = 0.1) {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    } catch (e) {}
+  }
+
+  function showMenu() {
+    document.getElementById('win-modal').classList.remove('active');
+    document.getElementById('game-screen').classList.remove('active');
+    document.getElementById('menu-screen').classList.add('active');
+  }
+
+  function startGame(level) {
+    currentLevel = level;
+    document.getElementById('menu-screen').classList.remove('active');
+    document.getElementById('win-modal').classList.remove('active');
+    document.getElementById('game-screen').classList.add('active');
+    loadLevel(currentLevel);
+  }
+
+  function loadLevel(level) {
+    const data = LEVELS[level - 1];
+    gridSize = data.size;
+    currentBoard = [...data.board];
+    moves = 0;
+    document.getElementById('level-num').innerText = level;
+    document.getElementById('moves-num').innerText = moves;
+    renderGrid();
+  }
+
+  function restartLevel() {
+    playTone(300, 'triangle', 0.15);
+    loadLevel(currentLevel);
+  }
+
+  function renderGrid() {
+    const container = document.getElementById('grid-container');
+    container.innerHTML = '';
+    container.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+
+    currentBoard.forEach((colorVal, idx) => {
+      const tile = document.createElement('div');
+      tile.className = `tile color-${colorVal}`;
+      tile.onclick = () => handleTileClick(idx);
+      container.appendChild(tile);
+    });
+  }
+
+  function cycleColor(index) {
+    if (index >= 0 && index < currentBoard.length) {
+      currentBoard[index] = (currentBoard[index] + 1) % 3;
+    }
+  }
+
+  function handleTileClick(index) {
+    playTone(520, 'sine', 0.08);
+    moves++;
+    document.getElementById('moves-num').innerText = moves;
+
+    const row = Math.floor(index / gridSize);
+    const col = index % gridSize;
+
+    // Change clicked tile
+    cycleColor(index);
+    // Top
+    if (row > 0) cycleColor(index - gridSize);
+    // Bottom
+    if (row < gridSize - 1) cycleColor(index + gridSize);
+    // Left
+    if (col > 0) cycleColor(index - 1);
+    // Right
+    if (col < gridSize - 1) cycleColor(index + 1);
+
+    renderGrid();
+    checkWin();
+  }
+
+  function checkWin() {
+    // Win when all tiles are 2 (Green)
+    const isWin = currentBoard.every(val => val === 2);
+    if (isWin) {
+      setTimeout(() => {
+        playTone(660, 'sine', 0.15);
+        setTimeout(() => playTone(880, 'sine', 0.25), 150);
+
+        const modal = document.getElementById('win-modal');
+        const title = document.getElementById('win-title');
+        const msg = document.getElementById('win-msg');
+        const nextBtn = document.getElementById('next-btn');
+
+        if (currentLevel < LEVELS.length) {
+          title.innerText = `લેવલ ${currentLevel} પૂરું થયું! 🎉`;
+          msg.innerText = `તમે માત્ર ${moves} ચાલમાં લેવલ જીતી લીધું!`;
+          nextBtn.style.display = 'inline-block';
+        } else {
+          title.innerText = `અભિનંદન! બધા લેવલ પૂરા! 🏆`;
+          msg.innerText = `તમે બધા ૩ લેવલ જીતી લીધા છે.`;
+          nextBtn.style.display = 'none';
+        }
+        modal.classList.add('active');
+      }, 200);
+    }
+  }
+
+  function nextLevel() {
+    if (currentLevel < LEVELS.length) {
+      startGame(currentLevel + 1);
+    }
+  }
+</script>
+</body>
+</html>

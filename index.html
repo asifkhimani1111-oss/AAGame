@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Color Grid Puzzle</title>
+<title>Arrow Path Escape</title>
 <style>
   * {
     box-sizing: border-box;
@@ -14,8 +14,8 @@
   body {
     margin: 0;
     padding: 0;
-    background: linear-gradient(135deg, #1a1a2e, #16213e);
-    color: #ffffff;
+    background: radial-gradient(circle at top, #1e293b, #0f172a);
+    color: #f8fafc;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -27,112 +27,165 @@
     display: none;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     width: 100%;
-    max-width: 420px;
-    padding: 20px;
+    max-width: 430px;
+    padding: 16px;
     text-align: center;
   }
   .screen.active {
     display: flex;
   }
   h1 {
-    font-size: 2.2rem;
-    margin-bottom: 10px;
-    color: #4ecca3;
-    text-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    font-size: 2rem;
+    margin: 6px 0;
+    color: #38bdf8;
+  }
+  h2 {
+    font-size: 1.4rem;
+    margin: 6px 0 14px 0;
+    color: #e2e8f0;
   }
   p {
-    color: #cbd5e1;
-    font-size: 1rem;
+    color: #94a3b8;
+    font-size: 0.95rem;
     line-height: 1.5;
-    margin-bottom: 25px;
+    margin: 8px 0 18px 0;
   }
   .btn {
-    background: #4ecca3;
-    color: #1a1a2e;
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #0f172a;
     border: none;
-    padding: 15px 35px;
-    font-size: 1.2rem;
-    font-weight: bold;
+    padding: 14px 28px;
+    font-size: 1.1rem;
+    font-weight: 700;
     border-radius: 12px;
     cursor: pointer;
-    box-shadow: 0 6px 15px rgba(78, 204, 163, 0.3);
+    box-shadow: 0 6px 16px rgba(56, 189, 248, 0.25);
     transition: transform 0.1s;
-    margin: 8px;
-    width: 80%;
-    max-width: 260px;
+    margin: 6px;
+    width: 85%;
+    max-width: 280px;
   }
   .btn:active {
-    transform: scale(0.95);
+    transform: scale(0.96);
   }
   .btn-secondary {
     background: #334155;
-    color: #ffffff;
+    color: #f1f5f9;
     box-shadow: none;
-    font-size: 1rem;
-    padding: 12px 25px;
+    font-size: 0.95rem;
+    padding: 10px 20px;
+  }
+  .stage-list, .level-grid {
+    display: grid;
+    width: 100%;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stage-list {
+    grid-template-columns: 1fr;
+  }
+  .level-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stage-card, .level-btn {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 14px;
+    color: #f8fafc;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.15s;
+  }
+  .stage-card:active, .level-btn:active {
+    transform: scale(0.96);
+  }
+  .level-btn.done {
+    background: rgba(34, 197, 94, 0.2);
+    border-color: #22c55e;
+    color: #86efac;
   }
   .hud {
     display: flex;
     justify-content: space-between;
+    align-items: center;
     width: 100%;
-    margin-bottom: 20px;
-    background: rgba(255,255,255,0.08);
-    padding: 12px 18px;
+    background: rgba(255, 255, 255, 0.07);
+    padding: 10px 14px;
     border-radius: 12px;
-    font-weight: bold;
-    font-size: 1.1rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 12px;
   }
-  .grid {
-    display: grid;
-    gap: 10px;
+  .board-wrap {
     width: 100%;
     aspect-ratio: 1 / 1;
-    background: rgba(255,255,255,0.05);
-    padding: 12px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 2px solid rgba(56, 189, 248, 0.25);
     border-radius: 16px;
-    margin-bottom: 20px;
+    padding: 10px;
+    display: grid;
+    gap: 8px;
+    margin-bottom: 14px;
   }
-  .tile {
-    border-radius: 12px;
-    cursor: pointer;
-    transition: background-color 0.2s, transform 0.1s;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-  }
-  .tile:active {
-    transform: scale(0.92);
-  }
-  /* Colors: 0 = Red, 1 = Blue, 2 = Green (Target) */
-  .color-0 { background-color: #ef4444; }
-  .color-1 { background-color: #3b82f6; }
-  .color-2 { background-color: #22c55e; }
-
-  .legend {
+  .cell {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
-    font-size: 0.9rem;
-    color: #94a3b8;
-    margin-bottom: 15px;
+    position: relative;
   }
-  .dot {
-    width: 14px;
-    height: 14px;
-    border-radius: 4px;
-    display: inline-block;
+  .arrow {
+    width: 82%;
+    height: 82%;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #ffffff;
+    font-size: 1.5rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+  }
+  .arrow.blocked-hint {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+  }
+  .arrow.shake {
+    animation: shakeAnim 0.22s ease;
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+  }
+  @keyframes shakeAnim {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .controls-row {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+  .controls-row .btn-secondary {
+    width: auto;
+    flex: 1;
+    margin: 0;
   }
   .modal {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(2, 6, 23, 0.88);
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    z-index: 10;
+    z-index: 20;
   }
   .modal.active {
     display: flex;
@@ -141,81 +194,186 @@
 </head>
 <body>
 
-  <!-- 1. Main Menu Screen -->
-  <div id="menu-screen" class="screen active">
-    <h1>COLOR GRID</h1>
-    <p>બધા બ્લોક્સને <b>લીલા (Green)</b> રંગના બનાવો!<br>કોઈ પણ બ્લોક પર ટચ કરવાથી તેનો અને તેની બાજુના બ્લોક્સનો રંગ બદલાશે.</p>
-    <button class="btn" onclick="startGame(1)">રમત શરૂ કરો (PLAY)</button>
+  <!-- Home Screen -->
+  <div id="home-screen" class="screen active">
+    <h1>ARROW PATH ESCAPE</h1>
+    <p>જે તીર (Arrow) ના રસ્તામાં આગળ બીજું કોઈ તીર ન હોય, તેના પર ટચ કરો.<br>બધા તીર બહાર કાઢીને બોર્ડ ખાલી કરો!</p>
+    <button class="btn" onclick="openStages()">સ્ટેજ પસંદ કરો (PLAY)</button>
   </div>
 
-  <!-- 2. Gameplay Screen -->
+  <!-- Stage Select Screen -->
+  <div id="stage-screen" class="screen">
+    <h2>સ્ટેજ પસંદ કરો</h2>
+    <div id="stage-container" class="stage-list"></div>
+    <button class="btn btn-secondary" onclick="showScreen('home-screen')">હોમ સ્ક્રીન</button>
+  </div>
+
+  <!-- Level Select Screen -->
+  <div id="level-screen" class="screen">
+    <h2 id="level-screen-title">Stage 1 - Levels</h2>
+    <div id="level-container" class="level-grid"></div>
+    <button class="btn btn-secondary" onclick="openStages()">પાછા સ્ટેજ પર</button>
+  </div>
+
+  <!-- Gameplay Screen -->
   <div id="game-screen" class="screen">
     <div class="hud">
-      <span>લેવલ: <span id="level-num">1</span> / 3</span>
-      <span>ચાલ (Moves): <span id="moves-num">0</span></span>
+      <span id="hud-stage-level">Stage 1 • Lv 1</span>
+      <span>બાકી તીર: <span id="hud-left">0</span></span>
+      <span>ચાલ: <span id="hud-moves">0</span></span>
     </div>
 
-    <div class="legend">
-      <span>રંગ ક્રમ:</span>
-      <span class="dot color-0"></span> લાલ →
-      <span class="dot color-1"></span> વાદળી →
-      <span class="dot color-2"></span> લીલો (ટાર્ગેટ)
+    <div id="board" class="board-wrap"></div>
+
+    <div class="controls-row">
+      <button class="btn btn-secondary" onclick="findFreeArrow()">હિન્ટ (Free Arrow)</button>
+      <button class="btn btn-secondary" onclick="restartLevel()">ફરીથી (Restart)</button>
     </div>
-
-    <div id="grid-container" class="grid"></div>
-
-    <button class="btn btn-secondary" onclick="restartLevel()">ફરીથી પ્રયાસ કરો (Restart)</button>
-    <button class="btn btn-secondary" onclick="showMenu()">મેઈન મેનૂ</button>
+    <button class="btn btn-secondary" onclick="openLevels(currentStageIdx)">લેવલ લિસ્ટ</button>
   </div>
 
-  <!-- 3. Level Complete Modal -->
+  <!-- Win Modal -->
   <div id="win-modal" class="modal">
-    <h1 id="win-title">લેવલ પૂરું થયું! 🎉</h1>
-    <p id="win-msg">તમે બધા બ્લોક્સ લીલા કરી દીધા!</p>
-    <button id="next-btn" class="btn" onclick="nextLevel()">આગળનું લેવલ</button>
-    <button class="btn btn-secondary" onclick="showMenu()">મેઈન મેનૂ</button>
+    <h1 id="win-heading">લેવલ પૂરું! 🎉</h1>
+    <p id="win-detail">તમે બોર્ડ સાફ કરી દીધું!</p>
+    <button id="next-level-btn" class="btn" onclick="goNextLevel()">આગળનું લેવલ</button>
+    <button class="btn btn-secondary" onclick="closeWinAndBackToLevels()">લેવલ લિસ્ટ</button>
   </div>
 
 <script>
-  // Level Definitions (0 = Red, 1 = Blue, 2 = Green)
-  const LEVELS = [
+  // Directions: 'U' = Up, 'D' = Down, 'L' = Left, 'R' = Right
+  // null = empty cell
+  const STAGES = [
     {
-      size: 3,
-      // Easy 3x3
-      board: [
-        2, 1, 2,
-        1, 1, 1,
-        2, 1, 2
+      name: "Stage 1: Warmup",
+      levels: [
+        {
+          size: 3,
+          grid: [
+            ['U',  null, 'R'],
+            [null, 'D',  null],
+            ['L',  null, 'D']
+          ]
+        },
+        {
+          size: 3,
+          grid: [
+            ['R',  'D',  null],
+            [null, 'R',  'D'],
+            ['U',  null, 'L']
+          ]
+        },
+        {
+          size: 4,
+          grid: [
+            ['U',  null, 'R',  null],
+            [null, 'L',  null, 'D'],
+            ['R',  null, 'U',  null],
+            [null, 'D',  null, 'L']
+          ]
+        }
       ]
     },
     {
-      size: 3,
-      // Medium 3x3
-      board: [
-        0, 2, 0,
-        2, 1, 2,
-        0, 2, 0
+      name: "Stage 2: Crossing Paths",
+      levels: [
+        {
+          size: 4,
+          grid: [
+            ['R',  'D',  'L',  'U'],
+            ['U',  'R',  'D',  'L'],
+            ['R',  'U',  'L',  'D'],
+            ['D',  'L',  'U',  'R']
+          ]
+        },
+        {
+          size: 4,
+          grid: [
+            [null, 'D',  'R',  'U'],
+            ['R',  'U',  'L',  'D'],
+            ['U',  'R',  'D',  'L'],
+            ['D',  'L',  'U',  null]
+          ]
+        },
+        {
+          size: 5,
+          grid: [
+            ['U',  null, 'R',  null, 'D'],
+            [null, 'L',  null, 'D',  null],
+            ['R',  null, 'U',  null, 'L'],
+            [null, 'U',  null, 'R',  null],
+            ['D',  null, 'L',  null, 'U']
+          ]
+        }
       ]
     },
     {
-      size: 4,
-      // Challenge 4x4
-      board: [
-        2, 1, 1, 2,
-        1, 0, 0, 1,
-        1, 0, 0, 1,
-        2, 1, 1, 2
+      name: "Stage 3: Master Grid",
+      levels: [
+        {
+          size: 5,
+          grid: [
+            ['R',  'D',  'L',  'U',  'R'],
+            ['U',  'R',  'D',  'L',  'D'],
+            ['R',  'U',  'L',  'D',  'L'],
+            ['D',  'L',  'U',  'R',  'U'],
+            ['L',  'R',  'D',  'U',  'L']
+          ]
+        },
+        {
+          size: 5,
+          grid: [
+            [null, 'R',  'D',  'L',  null],
+            ['D',  'U',  'R',  'D',  'U'],
+            ['R',  'L',  'U',  'L',  'D'],
+            ['U',  'D',  'L',  'R',  'U'],
+            [null, 'U',  'R',  'D',  null]
+          ]
+        },
+        {
+          size: 6,
+          grid: [
+            ['U',  'R',  null, 'L',  'D',  'U'],
+            ['R',  'D',  'U',  null, 'L',  'D'],
+            [null, 'U',  'R',  'D',  'U',  null],
+            ['D',  'L',  null, 'U',  'R',  'D'],
+            ['U',  'R',  'D',  'L',  null, 'U'],
+            ['L',  null, 'U',  'D',  'R',  'L']
+          ]
+        }
       ]
     }
   ];
 
-  let currentLevel = 1;
-  let moves = 0;
-  let gridSize = 3;
-  let currentBoard = [];
+  const DIR_SYMBOL = {
+    'U': '↑',
+    'D': '↓',
+    'L': '←',
+    'R': '→'
+  };
 
-  // Simple Sound Effect using Web Audio API (No external files needed)
-  function playTone(freq, type = 'sine', duration = 0.1) {
+  let currentStageIdx = 0;
+  let currentLevelIdx = 0;
+  let boardState = [];
+  let gridSize = 3;
+  let movesCount = 0;
+  let completedSet = new Set();
+
+  function loadProgress() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('arrow_escape_done') || '[]');
+      completedSet = new Set(saved);
+    } catch (e) {}
+  }
+
+  function saveProgress(key) {
+    completedSet.add(key);
+    try {
+      localStorage.setItem('arrow_escape_done', JSON.stringify([...completedSet]));
+    } catch (e) {}
+  }
+
+  function beep(freq = 540, type = 'sine', dur = 0.09) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
       const osc = ctx.createOscillator();
@@ -223,117 +381,196 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq, ctx.currentTime);
       gain.gain.setValueAtTime(0.1, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      osc.stop(ctx.currentTime + duration);
+      osc.stop(ctx.currentTime + dur);
     } catch (e) {}
   }
 
-  function showMenu() {
-    document.getElementById('win-modal').classList.remove('active');
-    document.getElementById('game-screen').classList.remove('active');
-    document.getElementById('menu-screen').classList.add('active');
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
   }
 
-  function startGame(level) {
-    currentLevel = level;
-    document.getElementById('menu-screen').classList.remove('active');
-    document.getElementById('win-modal').classList.remove('active');
-    document.getElementById('game-screen').classList.add('active');
-    loadLevel(currentLevel);
+  function openStages() {
+    const container = document.getElementById('stage-container');
+    container.innerHTML = '';
+    STAGES.forEach((st, sIdx) => {
+      let doneCount = 0;
+      st.levels.forEach((_, lIdx) => {
+        if (completedSet.has(`${sIdx}-${lIdx}`)) doneCount++;
+      });
+      const card = document.createElement('button');
+      card.className = 'stage-card';
+      card.innerHTML = `${st.name}<br><small style="color:#94a3b8;">પૂરા થયેલા લેવલ: ${doneCount} / ${st.levels.length}</small>`;
+      card.onclick = () => openLevels(sIdx);
+      container.appendChild(card);
+    });
+    showScreen('stage-screen');
   }
 
-  function loadLevel(level) {
-    const data = LEVELS[level - 1];
-    gridSize = data.size;
-    currentBoard = [...data.board];
-    moves = 0;
-    document.getElementById('level-num').innerText = level;
-    document.getElementById('moves-num').innerText = moves;
-    renderGrid();
+  function openLevels(sIdx) {
+    currentStageIdx = sIdx;
+    const st = STAGES[sIdx];
+    document.getElementById('level-screen-title').innerText = `${st.name} - લેવલ`;
+    const container = document.getElementById('level-container');
+    container.innerHTML = '';
+    st.levels.forEach((_, lIdx) => {
+      const btn = document.createElement('button');
+      const isDone = completedSet.has(`${sIdx}-${lIdx}`);
+      btn.className = `level-btn ${isDone ? 'done' : ''}`;
+      btn.innerText = `Level ${lIdx + 1}${isDone ? ' ✓' : ''}`;
+      btn.onclick = () => startLevel(sIdx, lIdx);
+      container.appendChild(btn);
+    });
+    showScreen('level-screen');
+  }
+
+  function startLevel(sIdx, lIdx) {
+    currentStageIdx = sIdx;
+    currentLevelIdx = lIdx;
+    const lvlData = STAGES[sIdx].levels[lIdx];
+    gridSize = lvlData.size;
+    boardState = lvlData.grid.map(row => [...row]);
+    movesCount = 0;
+    document.getElementById('win-modal').classList.remove('active');
+    showScreen('game-screen');
+    renderBoard();
   }
 
   function restartLevel() {
-    playTone(300, 'triangle', 0.15);
-    loadLevel(currentLevel);
+    beep(320, 'triangle', 0.12);
+    startLevel(currentStageIdx, currentLevelIdx);
   }
 
-  function renderGrid() {
-    const container = document.getElementById('grid-container');
-    container.innerHTML = '';
-    container.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+  function isPathClear(r, c, dir) {
+    let dr = 0, dc = 0;
+    if (dir === 'U') dr = -1;
+    if (dir === 'D') dr = 1;
+    if (dir === 'L') dc = -1;
+    if (dir === 'R') dc = 1;
 
-    currentBoard.forEach((colorVal, idx) => {
-      const tile = document.createElement('div');
-      tile.className = `tile color-${colorVal}`;
-      tile.onclick = () => handleTileClick(idx);
-      container.appendChild(tile);
-    });
-  }
-
-  function cycleColor(index) {
-    if (index >= 0 && index < currentBoard.length) {
-      currentBoard[index] = (currentBoard[index] + 1) % 3;
+    let nr = r + dr;
+    let nc = c + dc;
+    while (nr >= 0 && nr < gridSize && nc >= 0 && nc < gridSize) {
+      if (boardState[nr][nc] !== null) {
+        return false; // Another arrow blocks the path
+      }
+      nr += dr;
+      nc += dc;
     }
+    return true;
   }
 
-  function handleTileClick(index) {
-    playTone(520, 'sine', 0.08);
-    moves++;
-    document.getElementById('moves-num').innerText = moves;
-
-    const row = Math.floor(index / gridSize);
-    const col = index % gridSize;
-
-    // Change clicked tile
-    cycleColor(index);
-    // Top
-    if (row > 0) cycleColor(index - gridSize);
-    // Bottom
-    if (row < gridSize - 1) cycleColor(index + gridSize);
-    // Left
-    if (col > 0) cycleColor(index - 1);
-    // Right
-    if (col < gridSize - 1) cycleColor(index + 1);
-
-    renderGrid();
-    checkWin();
+  function countRemainingArrows() {
+    let count = 0;
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        if (boardState[r][c] !== null) count++;
+      }
+    }
+    return count;
   }
 
-  function checkWin() {
-    // Win when all tiles are 2 (Green)
-    const isWin = currentBoard.every(val => val === 2);
-    if (isWin) {
-      setTimeout(() => {
-        playTone(660, 'sine', 0.15);
-        setTimeout(() => playTone(880, 'sine', 0.25), 150);
+  function renderBoard() {
+    const boardEl = document.getElementById('board');
+    boardEl.innerHTML = '';
+    boardEl.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+    boardEl.style.gridTemplateRows = `repeat(${gridSize}, 1fr)`;
 
-        const modal = document.getElementById('win-modal');
-        const title = document.getElementById('win-title');
-        const msg = document.getElementById('win-msg');
-        const nextBtn = document.getElementById('next-btn');
+    document.getElementById('hud-stage-level').innerText = `St ${currentStageIdx + 1} • Lv ${currentLevelIdx + 1}`;
+    document.getElementById('hud-left').innerText = countRemainingArrows();
+    document.getElementById('hud-moves').innerText = movesCount;
 
-        if (currentLevel < LEVELS.length) {
-          title.innerText = `લેવલ ${currentLevel} પૂરું થયું! 🎉`;
-          msg.innerText = `તમે માત્ર ${moves} ચાલમાં લેવલ જીતી લીધું!`;
-          nextBtn.style.display = 'inline-block';
-        } else {
-          title.innerText = `અભિનંદન! બધા લેવલ પૂરા! 🏆`;
-          msg.innerText = `તમે બધા ૩ લેવલ જીતી લીધા છે.`;
-          nextBtn.style.display = 'none';
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        const cell = document.createElement('div');
+        cell.className = 'cell';
+        const dir = boardState[r][c];
+        if (dir !== null) {
+          const arrowBtn = document.createElement('div');
+          arrowBtn.className = 'arrow';
+          arrowBtn.dataset.rc = `${r}-${c}`;
+          arrowBtn.innerText = DIR_SYMBOL[dir];
+          arrowBtn.onclick = () => handleArrowTap(r, c, arrowBtn);
+          cell.appendChild(arrowBtn);
         }
-        modal.classList.add('active');
-      }, 200);
+        boardEl.appendChild(cell);
+      }
     }
   }
 
-  function nextLevel() {
-    if (currentLevel < LEVELS.length) {
-      startGame(currentLevel + 1);
+  function handleArrowTap(r, c, arrowEl) {
+    const dir = boardState[r][c];
+    if (!dir) return;
+
+    movesCount++;
+    document.getElementById('hud-moves').innerText = movesCount;
+
+    if (isPathClear(r, c, dir)) {
+      beep(680, 'sine', 0.1);
+      boardState[r][c] = null;
+      renderBoard();
+
+      if (countRemainingArrows() === 0) {
+        saveProgress(`${currentStageIdx}-${currentLevelIdx}`);
+        setTimeout(showWinModal, 220);
+      }
+    } else {
+      beep(210, 'sawtooth', 0.14);
+      arrowEl.classList.remove('shake');
+      void arrowEl.offsetWidth;
+      arrowEl.classList.add('shake');
     }
   }
+
+  function findFreeArrow() {
+    document.querySelectorAll('.arrow.blocked-hint').forEach(el => el.classList.remove('blocked-hint'));
+    for (let r = 0; r < gridSize; r++) {
+      for (let c = 0; c < gridSize; c++) {
+        const dir = boardState[r][c];
+        if (dir && isPathClear(r, c, dir)) {
+          const target = document.querySelector(`.arrow[data-rc="${r}-${c}"]`);
+          if (target) {
+            beep(780, 'sine', 0.12);
+            target.classList.add('blocked-hint');
+          }
+          return;
+        }
+      }
+    }
+  }
+
+  function showWinModal() {
+    beep(880, 'sine', 0.2);
+    const st = STAGES[currentStageIdx];
+    const hasNextLevel = (currentLevelIdx + 1) < st.levels.length || (currentStageIdx + 1) < STAGES.length;
+
+    document.getElementById('win-heading').innerText = `Level ${currentLevelIdx + 1} પૂરું! 🎉`;
+    document.getElementById('win-detail').innerText = `${st.name} • કુલ ચાલ: ${movesCount}`;
+    document.getElementById('next-level-btn').style.display = hasNextLevel ? 'inline-block' : 'none';
+    document.getElementById('win-modal').classList.add('active');
+  }
+
+  function goNextLevel() {
+    const st = STAGES[currentStageIdx];
+    if (currentLevelIdx + 1 < st.levels.length) {
+      startLevel(currentStageIdx, currentLevelIdx + 1);
+    } else if (currentStageIdx + 1 < STAGES.length) {
+      startLevel(currentStageIdx + 1, 0);
+    } else {
+      closeWinAndBackToLevels();
+    }
+  }
+
+  function closeWinAndBackToLevels() {
+    document.getElementById('win-modal').classList.remove('active');
+    openLevels(currentStageIdx);
+  }
+
+  loadProgress();
 </script>
 </body>
 </html>

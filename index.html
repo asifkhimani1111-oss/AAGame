@@ -1,0 +1,1317 @@
+```html
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>રમત કેન્દ્ર | ૨ રમતો • ૧૫૦૦ લેવલ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+Gujarati:wght@400;600;700;800;900&display=swap');
+
+    body {
+      font-family: 'Noto Sans Gujarati', 'Inter', system-ui, sans-serif;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .card-press {
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .card-press:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes nudgeDiagonal {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      35% { transform: translate(6px, -6px) scale(1.03); }
+      70% { transform: translate(-4px, 4px) scale(0.98); }
+    }
+    .arrow-nudge {
+      animation: nudgeDiagonal 0.28s ease-out;
+    }
+
+    @keyframes lightPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    .light-beam-glow {
+      animation: lightPulse 2.1s ease-in-out infinite;
+    }
+
+    @keyframes capSnap {
+      0% { transform: translateY(-18px) scale(1.12); opacity: 0.2; }
+      68% { transform: translateY(2px) scale(0.98); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .cap-animate {
+      animation: capSnap 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes waveMotion {
+      0% { transform: translateX(-18%) translateY(0px); }
+      50% { transform: translateX(0%) translateY(-2px); }
+      100% { transform: translateX(-18%) translateY(0px); }
+    }
+    .water-wave {
+      animation: waveMotion 2.4s ease-in-out infinite;
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(18px) scale(0.6); opacity: 0; }
+      40% { opacity: 0.85; }
+      100% { transform: translateY(-14px) scale(1.05); opacity: 0; }
+    }
+    .bubble-dot {
+      animation: bubbleRise 1.9s ease-in infinite;
+    }
+
+    @keyframes pourArcFlow {
+      0% { stroke-dashoffset: 48; opacity: 0.55; }
+      50% { opacity: 1; }
+      100% { stroke-dashoffset: 0; opacity: 0.7; }
+    }
+    .pour-arc-line {
+      stroke-dasharray: 12 8;
+      animation: pourArcFlow 0.45s linear infinite;
+    }
+
+    .realistic-glass-bottle {
+      position: relative;
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.26) 0%,
+        rgba(224, 242, 254, 0.08) 16%,
+        rgba(15, 23, 42, 0.44) 55%,
+        rgba(255, 255, 255, 0.14) 88%,
+        rgba(255, 255, 255, 0.3) 100%
+      );
+      box-shadow:
+        inset 4px 0 8px rgba(255, 255, 255, 0.28),
+        inset -5px 0 10px rgba(2, 6, 23, 0.72),
+        inset 0 -6px 10px rgba(2, 6, 23, 0.6),
+        0 14px 26px rgba(2, 6, 23, 0.65);
+    }
+
+    .glass-specular-streak {
+      position: absolute;
+      top: 8px;
+      left: 7px;
+      width: 5px;
+      height: 78%;
+      border-radius: 9999px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.65) 0%,
+        rgba(255, 255, 255, 0.18) 65%,
+        rgba(255, 255, 255, 0.04) 100%
+      );
+      pointer-events: none;
+      z-index: 15;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5 sm:px-6">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button
+          id="backToMenuBtn"
+          type="button"
+          onclick="openMenu()"
+          class="hidden items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 py-2 rounded-xl text-sm sm:text-base shadow-lg shadow-amber-400/20 cursor-pointer shrink-0"
+          aria-label="ફોટા મેનુ પર પાછા જાઓ"
+        >
+          <span>←</span>
+          <span>ફોટા મેનુ</span>
+        </button>
+        <div class="truncate">
+          <h1 id="headerTitle" class="text-base sm:text-xl font-black tracking-tight text-white truncate">
+            મનોરંજન રમત કેન્દ્ર <span class="text-amber-400 font-extrabold text-xs sm:text-sm">| ૨ રમતો • ૧૫૦૦ લેવલ</span>
+          </h1>
+          <p class="text-[11px] sm:text-xs text-emerald-400 font-semibold truncate">
+            ✓ કોઈ Autopay કે ભવિષ્યનો ચાર્જ નહીં • એક વખત Play Store • ખેલાડીને કોઈ અસલી પૈસા નહીં • દર ૩ લેવલે AdMob
+          </p>
+        </div>
+      </div>
+
+      <!-- Sound Toggle -->
+      <button
+        id="soundToggleBtn"
+        type="button"
+        onclick="toggleSound()"
+        class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 font-bold px-3 py-2 rounded-xl text-xs sm:text-sm cursor-pointer shrink-0"
+        aria-label="અવાજ ચાલુ અથવા બંધ કરો"
+      >
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">અવાજ ચાલુ</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-5xl mx-auto px-3 py-4 sm:px-6 sm:py-6">
+
+    <!-- ==================== PHOTO CARD MENU (ONLY 2 GAMES) ==================== -->
+    <section id="menuView" class="space-y-5">
+      <div class="bg-gradient-to-r from-emerald-950/90 via-slate-900 to-indigo-950/80 border border-emerald-700/40 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+        <div>
+          <p class="text-sm sm:text-base font-extrabold text-emerald-300">
+            ફોટા પર ટચ કરો અને સીધી રમત શરૂ કરો — બંને રમતમાં ૧૨ સ્ટેજ (પ્રતિ ચક્ર) અને ૧૫૦૦ લેવલ!
+          </p>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            અત્યારે કે ભવિષ્યમાં કોઈ ચાર્જ કે Autopay નહીં, ખેલાડીને કોઈ અસલી પૈસા આપવાના નહીં, અને દર ૩ લેવલ પૂરા થયા પછી AdMob જાહેરાત આવશે.
+          </p>
+        </div>
+        <span class="inline-flex items-center self-start sm:self-center bg-slate-800/90 border border-amber-400/40 text-amber-300 text-xs font-extrabold px-3 py-1.5 rounded-full shrink-0">
+          માત્ર ૨ રમત • દર ૩ લેવલે AdMob
+        </span>
+      </div>
+
+      <!-- 2 Large Photo Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+
+        <!-- Card 1: Big Styled Diagonal Light-Beam Release Arrows -->
+        <button
+          type="button"
+          onclick="openGame('arrow')"
+          class="card-press group text-left bg-slate-900 hover:bg-slate-900/95 border-2 border-slate-800 hover:border-amber-400 rounded-3xl overflow-hidden shadow-2xl flex flex-col cursor-pointer focus:outline-none focus:ring-4 focus:ring-amber-400/35"
+        >
+          <div class="relative h-48 sm:h-56 w-full bg-gradient-to-br from-slate-950 via-indigo-950 to-amber-950/70 flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 420 220" class="w-full h-full object-cover" role="img" aria-label="મોટા ડિઝાઇનવાળા ત્રાસા લાઇટવાળા છૂટા તીર ફોટો">
+              <defs>
+                <linearGradient id="diagBeam1" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.05" />
+                  <stop offset="65%" stop-color="#fde047" stop-opacity="0.45" />
+                  <stop offset="100%" stop-color="#fef08a" stop-opacity="0.9" />
+                </linearGradient>
+                <linearGradient id="diagArrowBody1" x1="0%" y1="100%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#f97316" />
+                  <stop offset="55%" stop-color="#facc15" />
+                  <stop offset="100%" stop-color="#fef08a" />
+                </linearGradient>
+                <linearGradient id="diagArrowBody2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="60%" stop-color="#818cf8" />
+                  <stop offset="100%" stop-color="#e879f9" />
+                </linearGradient>
+              </defs>
+              <!-- Diagonal Light Beams -->
+              <polygon points="75,180 285,35 320,65 105,205" fill="url(#diagBeam1)" />
+              <circle cx="315" cy="45" r="36" fill="#fde047" opacity="0.2" />
+              <circle cx="105" cy="60" r="28" fill="#38bdf8" opacity="0.18" />
+
+              <!-- Big Decorative Diagonal Arrow 1 (Up-Right) -->
+              <g transform="translate(155, 118) rotate(-36)">
+                <rect x="-68" y="-13" width="96" height="26" rx="10" fill="url(#diagArrowBody1)" stroke="#fffbeb" stroke-width="2.5" />
+                <circle cx="-42" cy="0" r="5" fill="#7c2d12" opacity="0.55" />
+                <circle cx="-18" cy="0" r="5" fill="#7c2d12" opacity="0.55" />
+                <polygon points="24,-28 74,0 24,28" fill="url(#diagArrowBody1)" stroke="#fffbeb" stroke-width="2.5" stroke-linejoin="round" />
+              </g>
+
+              <!-- Big Decorative Diagonal Arrow 2 (Down-Right) -->
+              <g transform="translate(265, 138) rotate(36)">
+                <rect x="-54" y="-11" width="76" height="22" rx="9" fill="url(#diagArrowBody2)" stroke="#e0f2fe" stroke-width="2.2" />
+                <polygon points="18,-23 58,0 18,23" fill="url(#diagArrowBody2)" stroke="#e0f2fe" stroke-width="2.2" stroke-linejoin="round" />
+              </g>
+            </svg>
+            <span class="absolute top-3 left-3 bg-amber-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full shadow">
+              રમત ૧ • ૧૫૦૦ લેવલ
+            </span>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between bg-slate-900">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-white group-hover:text-amber-300 transition-colors">
+                મોટા ડિઝાઇનવાળા ત્રાસા લાઇટવાળા છૂટા તીર
+              </h2>
+              <p class="text-xs sm:text-sm font-bold text-amber-400 mt-0.5 mb-2">
+                બોક્સ વગર ખુલ્લી જગ્યામાં ત્રાસા તીર અને ચમકતી લાઇટ
+              </p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                મોટા ડિઝાઇનવાળા ત્રાસા તીર પર ટચ કરો — આગળનો રસ્તો ખાલી હોય તો લાઇટના કિરણ સાથે તીર છૂટું થશે; અવરોધ હોય તો હળવું ધક્કા જેવું વળીને અટકશે.
+              </p>
+            </div>
+            <div class="mt-4 inline-flex items-center justify-center w-full bg-amber-400/15 group-hover:bg-amber-400 text-amber-300 group-hover:text-slate-950 font-black py-2.5 px-4 rounded-xl text-sm transition-colors">
+              તીરની રમત ખોલો →
+            </div>
+          </div>
+        </button>
+
+        <!-- Card 2: Realistic Glass Water Bottle Sort -->
+        <button
+          type="button"
+          onclick="openGame('bottle')"
+          class="card-press group text-left bg-slate-900 hover:bg-slate-900/95 border-2 border-slate-800 hover:border-cyan-400 rounded-3xl overflow-hidden shadow-2xl flex flex-col cursor-pointer focus:outline-none focus:ring-4 focus:ring-cyan-400/35"
+        >
+          <div class="relative h-48 sm:h-56 w-full bg-gradient-to-br from-cyan-950 via-sky-950 to-slate-950 flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 420 220" class="w-full h-full object-cover" role="img" aria-label="અસલી બોટલ ગેમ ફોટો">
+              <defs>
+                <linearGradient id="glassBodyGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#ffffff" stop-opacity="0.32" />
+                  <stop offset="30%" stop-color="#bae6fd" stop-opacity="0.08" />
+                  <stop offset="75%" stop-color="#0f172a" stop-opacity="0.48" />
+                  <stop offset="100%" stop-color="#ffffff" stop-opacity="0.24" />
+                </linearGradient>
+              </defs>
+              <circle cx="85" cy="52" r="34" fill="#38bdf8" opacity="0.16" />
+              <circle cx="335" cy="165" r="42" fill="#34d399" opacity="0.15" />
+
+              <!-- Glass Bottle Left -->
+              <rect x="104" y="48" width="26" height="16" rx="4" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5" />
+              <rect x="88" y="64" width="58" height="118" rx="18" fill="url(#glassBodyGrad)" stroke="#e0f2fe" stroke-width="2.5" />
+              <rect x="91" y="132" width="52" height="47" rx="15" fill="#06b6d4" fill-opacity="0.88" />
+              <rect x="91" y="102" width="52" height="30" fill="#f59e0b" fill-opacity="0.88" />
+              <line x1="97" y1="74" x2="97" y2="168" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+
+              <!-- Pouring Arc Stream -->
+              <path d="M146 84 Q205 68 234 122" fill="none" stroke="#7dd3fc" stroke-width="7" stroke-linecap="round" opacity="0.92" />
+              <circle cx="236" cy="129" r="4" fill="#ffffff" />
+              <circle cx="242" cy="138" r="2.5" fill="#bae6fd" />
+
+              <!-- Glass Bottle Right -->
+              <rect x="246" y="48" width="26" height="16" rx="4" fill="#10b981" stroke="#d1fae5" stroke-width="1.5" />
+              <rect x="230" y="64" width="58" height="118" rx="18" fill="url(#glassBodyGrad)" stroke="#e0f2fe" stroke-width="2.5" />
+              <rect x="233" y="116" width="52" height="63" rx="15" fill="#38bdf8" fill-opacity="0.88" />
+              <line x1="239" y1="74" x2="239" y2="168" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+            </svg>
+            <span class="absolute top-3 left-3 bg-cyan-400 text-slate-950 text-xs font-black px-3 py-1 rounded-full shadow">
+              રમત ૨ • ૧૫૦૦ લેવલ
+            </span>
+          </div>
+          <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between bg-slate-900">
+            <div>
+              <h2 class="text-lg sm:text-xl font-black text-white group-hover:text-cyan-300 transition-colors">
+                અસલી બોટલ ગેમ
+              </h2>
+              <p class="text-xs sm:text-sm font-bold text-cyan-400 mt-0.5 mb-2">
+                કાચની બોટલ + ગ્લાસ જેવું પાણી રેડાવાનો અવાજ + ઢાંકણ બંધ
+              </p>
+              <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                કાચના પ્રતિબિંબ અને પાણીના મોજાવાળી બોટલમાં રંગીન પાણી રેડો; ગ્લાસમાંથી પાણી રેડાતું હોય તેવો અવાજ આવશે અને બોટલ ભરાય એટલે ઢાંકણ બંધ થશે.
+              </p>
+            </div>
+            <div class="mt-4 inline-flex items-center justify-center w-full bg-cyan-400/15 group-hover:bg-cyan-400 text-cyan-300 group-hover:text-slate-950 font-black py-2.5 px-4 rounded-xl text-sm transition-colors">
+              બોટલ ગેમ ખોલો →
+            </div>
+          </div>
+        </button>
+
+      </div>
+    </section>
+
+    <!-- ==================== GAME 1: BIG STYLED DIAGONAL LIGHT-BEAM RELEASE ARROWS ==================== -->
+    <section id="arrowGameView" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-amber-300">
+            મોટા ડિઝાઇનવાળા ત્રાસા લાઇટવાળા છૂટા તીર
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300">
+            કોઈ બોક્સ વગર ખુલ્લી જગ્યામાં ત્રાસા તીર છે — જે તીરની લાઇટ દિશામાં આગળ રસ્તો ખાલી હોય તેના પર ટચ કરો, તીર છૂટું થશે!
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            સ્ટેજ: <span id="arrowStageLabel" class="text-amber-300">૧ / ૧૨</span>
+          </span>
+          <label class="bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <span>લેવલ:</span>
+            <select
+              id="arrowLevelSelect"
+              onchange="jumpToLevel('arrow', parseInt(this.value, 10))"
+              class="bg-slate-900 text-amber-300 font-extrabold rounded px-1.5 py-0.5 border border-slate-700 cursor-pointer"
+            ></select>
+          </label>
+          <span class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            બાકી તીર: <span id="arrowRemainingLabel" class="text-sky-300">૦</span>
+          </span>
+          <button
+            type="button"
+            onclick="initArrowLevel(progression.arrow.level)"
+            class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-bold px-3 py-1.5 rounded-xl text-xs sm:text-sm cursor-pointer"
+          >
+            રીસેટ
+          </button>
+        </div>
+      </div>
+
+      <div id="arrowFeedback" class="min-h-[28px] text-center text-sm font-extrabold text-amber-300"></div>
+
+      <!-- Open Light-Infused Arena (No Enclosed Boxes Around Arrows) -->
+      <div class="relative w-full max-w-xl mx-auto bg-gradient-to-b from-slate-900/95 via-indigo-950/60 to-slate-950 border border-amber-400/25 rounded-3xl p-3 sm:p-5 shadow-2xl overflow-hidden">
+        <div class="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-amber-400/15 blur-2xl light-beam-glow"></div>
+        <div class="pointer-events-none absolute -bottom-16 -left-16 w-56 h-56 rounded-full bg-sky-400/15 blur-2xl light-beam-glow"></div>
+        <div id="arrowArena" class="relative z-10 grid grid-cols-5 gap-2 sm:gap-3 aspect-square w-full"></div>
+      </div>
+    </section>
+
+    <!-- ==================== GAME 2: REALISTIC GLASS WATER BOTTLE SORT ==================== -->
+    <section id="bottleGameView" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-cyan-300">
+            અસલી બોટલ ગેમ (કાચની બોટલ, પાણી અને ઢાંકણ)
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300">
+            પહેલાં કાચની બોટલ પસંદ કરો, પછી બીજી બોટલમાં પાણી રેડો. ગ્લાસમાંથી પાણી રેડાતું હોય તેવો અવાજ આવશે અને બોટલ ભરાય ત્યારે ઢાંકણ બંધ થશે!
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            સ્ટેજ: <span id="bottleStageLabel" class="text-amber-300">૧ / ૧૨</span>
+          </span>
+          <label class="bg-slate-800 border border-slate-700 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <span>લેવલ:</span>
+            <select
+              id="bottleLevelSelect"
+              onchange="jumpToLevel('bottle', parseInt(this.value, 10))"
+              class="bg-slate-900 text-cyan-300 font-extrabold rounded px-1.5 py-0.5 border border-slate-700 cursor-pointer"
+            ></select>
+          </label>
+          <span class="bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+            બંધ બોટલ: <span id="sealedBottlesLabel" class="text-emerald-400">૦</span>
+          </span>
+          <button
+            type="button"
+            onclick="initBottleGame(progression.bottle.level)"
+            class="bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-black px-3.5 py-1.5 rounded-xl text-xs sm:text-sm cursor-pointer"
+          >
+            નવી રમત
+          </button>
+        </div>
+      </div>
+
+      <div id="bottleStatus" class="min-h-[28px] text-center text-sm font-extrabold text-cyan-300"></div>
+
+      <!-- Glass Bottles Arena with Animated Pouring Arc SVG -->
+      <div class="relative bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-cyan-500/25 rounded-3xl p-4 sm:p-7 shadow-2xl overflow-hidden">
+        <svg
+          id="pourArcSvg"
+          viewBox="0 0 400 120"
+          class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 w-64 sm:w-80 h-24 z-20"
+          aria-hidden="true"
+        >
+          <path
+            d="M 95 28 Q 205 6 305 68"
+            fill="none"
+            stroke="#7dd3fc"
+            stroke-width="9"
+            stroke-linecap="round"
+            opacity="0.45"
+          />
+          <path
+            id="pourArcStreamPath"
+            d="M 95 28 Q 205 6 305 68"
+            fill="none"
+            stroke="#e0f2fe"
+            stroke-width="6"
+            stroke-linecap="round"
+            class="pour-arc-line"
+          />
+        </svg>
+
+        <div id="bottlesContainer" class="relative z-10 grid grid-cols-3 sm:grid-cols-6 gap-4 sm:gap-5 place-items-center"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== ADMOB INTERSTITIAL EVERY 3 COMPLETED LEVELS MODAL ==================== -->
+  <div
+    id="adInterstitialModal"
+    class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="adModalTitle"
+  >
+    <div class="bg-slate-900 border-2 border-amber-400/70 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 text-center">
+      <div class="flex items-center justify-between text-xs font-extrabold">
+        <span class="bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-full">
+          Google AdMob જાહેરાત (ટેસ્ટ)
+        </span>
+        <span id="adCountdownBadge" class="bg-slate-800 text-slate-200 px-3 py-1 rounded-full">
+          ૩ સેકન્ડ...
+        </span>
+      </div>
+
+      <div class="bg-gradient-to-br from-indigo-950 via-slate-900 to-cyan-950 border border-slate-700/80 rounded-2xl p-5 space-y-2">
+        <p class="text-2xl">📢</p>
+        <h3 id="adModalTitle" class="text-lg sm:text-xl font-black text-white">
+          દર ૩ લેવલ પૂરા થવા પર AdMob જાહેરાત
+        </h3>
+        <p id="adModalDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          તમે ૩ લેવલ સફળતાપૂર્વક પૂરા કર્યા છે. આ જાહેરાત દ્વારા AdMob કમાણી થાય છે — ખેલાડીને કોઈ ચાર્જ કે Autopay નથી.
+        </p>
+        <p class="text-[11px] font-mono text-amber-300/90 pt-1">
+          Test Interstitial ID: ca-app-pub-3940256099942544/1033173712
+        </p>
+      </div>
+
+      <button
+        id="closeAdBtn"
+        type="button"
+        disabled
+        onclick="closeAdModalAndContinue()"
+        class="w-full py-3 px-4 rounded-xl font-black text-sm sm:text-base transition-all bg-slate-800 text-slate-500 cursor-not-allowed"
+      >
+        કૃપા કરીને રાહ જુઓ...
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer Banner Slot + Zero-Charge / No-Autopay / No-Payout Notice -->
+  <footer class="w-full bg-slate-900/95 border-t border-slate-800 px-3 py-2.5 mt-4">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="w-full sm:flex-1 bg-slate-950 border border-dashed border-amber-400/50 rounded-xl px-3.5 py-2 flex items-center justify-between gap-2">
+        <span class="text-[10px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 px-2 py-0.5 rounded shrink-0">
+          AdMob બેનર (ટેસ્ટ)
+        </span>
+        <span id="adBannerStatus" class="text-xs text-slate-300 font-semibold truncate">
+          ca-app-pub-3940256099942544/6300978111 • દર ૩ લેવલે જાહેરાત
+        </span>
+      </div>
+      <p class="text-[11px] text-slate-400 font-semibold shrink-0">
+        કોઈ Autopay નહીં • કોઈ અસલી પૈસા નહીં • એક વખત Play Store
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    /* =====================================================================
+       0. GUJARATI DIGITS, 12 STAGES PER CYCLE, 1,500 LEVELS & EVERY-3-LEVELS AD FLOW
+       ===================================================================== */
+    const GUJ_DIGITS = ['૦', '૧', '૨', '૩', '૪', '૫', '૬', '૭', '૮', '૯'];
+    function toGujNum(num) {
+      return String(num).replace(/\d/g, d => GUJ_DIGITS[Number(d)]);
+    }
+
+    const MAX_LEVELS = 1500;
+    const STAGES_PER_CYCLE = 12; // 10-15 stages range
+    const AD_EVERY_N_LEVELS = 3;
+    const STORAGE_KEY = 'gujarati_two_games_1500_v1';
+
+    const progression = {
+      arrow: { level: 1, completedSinceAd: 0 },
+      bottle: { level: 1, completedSinceAd: 0 }
+    };
+
+    function getStageInfo(level) {
+      const stageNumber = ((level - 1) % STAGES_PER_CYCLE) + 1;
+      const cycleNumber = Math.floor((level - 1) / STAGES_PER_CYCLE) + 1;
+      return { stageNumber, stagesPerCycle: STAGES_PER_CYCLE, cycleNumber };
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            arrowLevel: progression.arrow.level,
+            arrowCompletedSinceAd: progression.arrow.completedSinceAd,
+            bottleLevel: progression.bottle.level,
+            bottleCompletedSinceAd: progression.bottle.completedSinceAd
+          })
+        );
+      } catch (e) {}
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.arrowLevel) progression.arrow.level = Math.min(MAX_LEVELS, Math.max(1, parsed.arrowLevel));
+        if (typeof parsed.arrowCompletedSinceAd === 'number') progression.arrow.completedSinceAd = parsed.arrowCompletedSinceAd;
+        if (parsed.bottleLevel) progression.bottle.level = Math.min(MAX_LEVELS, Math.max(1, parsed.bottleLevel));
+        if (typeof parsed.bottleCompletedSinceAd === 'number') progression.bottle.completedSinceAd = parsed.bottleCompletedSinceAd;
+      } catch (e) {}
+    }
+
+    function populateLevelSelect(selectId, currentLevel) {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+      if (select.options.length !== MAX_LEVELS) {
+        select.innerHTML = '';
+        for (let i = 1; i <= MAX_LEVELS; i++) {
+          const opt = document.createElement('option');
+          opt.value = i;
+          const st = getStageInfo(i);
+          opt.textContent = `લેવલ ${toGujNum(i)} (સ્ટેજ ${toGujNum(st.stageNumber)})`;
+          select.appendChild(opt);
+        }
+      }
+      select.value = String(currentLevel);
+    }
+
+    function jumpToLevel(gameKey, targetLevel) {
+      const clamped = Math.min(MAX_LEVELS, Math.max(1, targetLevel || 1));
+      progression[gameKey].level = clamped;
+      saveProgress();
+      if (gameKey === 'arrow') initArrowLevel(clamped);
+      if (gameKey === 'bottle') initBottleGame(clamped);
+    }
+
+    /* =====================================================================
+       1. SIMULATED ADMOB INTERSTITIAL EVERY 3 COMPLETED LEVELS
+       ===================================================================== */
+    const adModalState = {
+      pendingNextAction: null,
+      timerId: null,
+      remainingSec: 3
+    };
+
+    function completeLevelWithAdCheck(gameKey, gameNameGu, finishedLevel, nextAction) {
+      progression[gameKey].completedSinceAd += 1;
+      saveProgress();
+
+      const nextLvl = finishedLevel < MAX_LEVELS ? finishedLevel + 1 : 1;
+      document.getElementById('adBannerStatus').textContent =
+        `${gameNameGu} • લેવલ ${toGujNum(finishedLevel)} પૂરું • આગામી લેવલ ${toGujNum(nextLvl)}`;
+
+      if (progression[gameKey].completedSinceAd >= AD_EVERY_N_LEVELS) {
+        progression[gameKey].completedSinceAd = 0;
+        saveProgress();
+        openAdInterstitialModal(gameNameGu, finishedLevel, nextLvl, nextAction);
+      } else {
+        setTimeout(nextAction, 750);
+      }
+    }
+
+    function openAdInterstitialModal(gameNameGu, finishedLevel, nextLvl, nextAction) {
+      adModalState.pendingNextAction = nextAction;
+      adModalState.remainingSec = 3;
+
+      document.getElementById('adModalTitle').textContent =
+        `${gameNameGu} — ૩ લેવલ પૂરા થયા (AdMob જાહેરાત)`;
+      document.getElementById('adModalDesc').textContent =
+        `તમે લેવલ ${toGujNum(finishedLevel)} સુધી રમત પૂરી કરી છે. દર ૩ લેવલે AdMob જાહેરાત બતાવવામાં આવે છે; ત્યારબાદ લેવલ ${toGujNum(nextLvl)} શરૂ થશે.`;
+
+      const closeBtn = document.getElementById('closeAdBtn');
+      const badge = document.getElementById('adCountdownBadge');
+      closeBtn.disabled = true;
+      closeBtn.className =
+        'w-full py-3 px-4 rounded-xl font-black text-sm sm:text-base transition-all bg-slate-800 text-slate-500 cursor-not-allowed';
+      closeBtn.textContent = `જાહેરાત બંધ કરવા માટે ${toGujNum(adModalState.remainingSec)} સેકન્ડ રાહ જુઓ...`;
+      badge.textContent = `${toGujNum(adModalState.remainingSec)} સેકન્ડ`;
+
+      document.getElementById('adInterstitialModal').classList.remove('hidden');
+
+      if (adModalState.timerId) clearInterval(adModalState.timerId);
+      adModalState.timerId = setInterval(() => {
+        adModalState.remainingSec -= 1;
+        if (adModalState.remainingSec > 0) {
+          badge.textContent = `${toGujNum(adModalState.remainingSec)} સેકન્ડ`;
+          closeBtn.textContent = `જાહેરાત બંધ કરવા માટે ${toGujNum(adModalState.remainingSec)} સેકન્ડ રાહ જુઓ...`;
+        } else {
+          clearInterval(adModalState.timerId);
+          adModalState.timerId = null;
+          badge.textContent = 'તૈયાર ✓';
+          closeBtn.disabled = false;
+          closeBtn.className =
+            'w-full py-3 px-4 rounded-xl font-black text-sm sm:text-base transition-all bg-amber-400 hover:bg-amber-300 text-slate-950 cursor-pointer shadow-lg';
+          closeBtn.textContent = 'જાહેરાત બંધ કરો અને આગળનું લેવલ રમો →';
+        }
+      }, 1000);
+    }
+
+    function closeAdModalAndContinue() {
+      if (adModalState.remainingSec > 0) return;
+      document.getElementById('adInterstitialModal').classList.add('hidden');
+      const action = adModalState.pendingNextAction;
+      adModalState.pendingNextAction = null;
+      if (typeof action === 'function') {
+        action();
+      }
+    }
+
+    /* =====================================================================
+       2. SYNTHESIZED WEB AUDIO SOUND ENGINE (NO EXTERNAL AUDIO FILES)
+       ===================================================================== */
+    const SoundEngine = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureContext() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function setEnabled(val) {
+        enabled = val;
+      }
+
+      function isEnabled() {
+        return enabled;
+      }
+
+      // Shimmering diagonal light-beam release sound
+      function playDiagonalArrowRelease() {
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime;
+
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(380, now);
+        osc.frequency.exponentialRampToValueAtTime(1180, now + 0.18);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.2, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.21);
+
+        // Soft light chime overtone
+        const chime = c.createOscillator();
+        const chimeGain = c.createGain();
+        chime.type = 'sine';
+        chime.frequency.setValueAtTime(920, now + 0.04);
+        chime.frequency.exponentialRampToValueAtTime(1560, now + 0.22);
+        chimeGain.gain.setValueAtTime(0.001, now + 0.04);
+        chimeGain.gain.linearRampToValueAtTime(0.08, now + 0.07);
+        chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        chime.connect(chimeGain);
+        chimeGain.connect(c.destination);
+        chime.start(now + 0.04);
+        chime.stop(now + 0.25);
+      }
+
+      function playBlockedNudge() {
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.14);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+
+      // Realistic glass-like liquid pouring sound with bubbles & glass resonance
+      function playWaterPour() {
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime;
+        const duration = 0.56;
+
+        const bufferSize = Math.floor(c.sampleRate * duration);
+        const buffer = c.createBuffer(1, bufferSize, c.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          const env = Math.sin((i / bufferSize) * Math.PI);
+          data[i] = (Math.random() * 2 - 1) * env;
+        }
+
+        const noise = c.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = c.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(760, now);
+        filter.frequency.exponentialRampToValueAtTime(1580, now + duration);
+        filter.Q.value = 3.2;
+
+        const gain = c.createGain();
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(c.destination);
+        noise.start(now);
+
+        // Glass clink resonance
+        const glassOsc = c.createOscillator();
+        const glassGain = c.createGain();
+        glassOsc.type = 'sine';
+        glassOsc.frequency.setValueAtTime(1380, now + 0.04);
+        glassOsc.frequency.exponentialRampToValueAtTime(1860, now + duration * 0.85);
+        glassGain.gain.setValueAtTime(0.001, now + 0.04);
+        glassGain.gain.linearRampToValueAtTime(0.065, now + 0.08);
+        glassGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        glassOsc.connect(glassGain);
+        glassGain.connect(c.destination);
+        glassOsc.start(now + 0.04);
+        glassOsc.stop(now + duration + 0.02);
+
+        // Water bubbles
+        [0.06, 0.15, 0.25, 0.35, 0.45].forEach((offset, idx) => {
+          const bOsc = c.createOscillator();
+          const bGain = c.createGain();
+          const baseFreq = 450 + idx * 115 + Math.random() * 110;
+          bOsc.type = 'sine';
+          bOsc.frequency.setValueAtTime(baseFreq, now + offset);
+          bOsc.frequency.exponentialRampToValueAtTime(baseFreq * 1.85, now + offset + 0.065);
+
+          bGain.gain.setValueAtTime(0.001, now + offset);
+          bGain.gain.linearRampToValueAtTime(0.12, now + offset + 0.015);
+          bGain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.075);
+
+          bOsc.connect(bGain);
+          bGain.connect(c.destination);
+          bOsc.start(now + offset);
+          bOsc.stop(now + offset + 0.085);
+        });
+      }
+
+      // Crisp cap-close seal sound when a bottle is filled with one color
+      function playCapClose() {
+        const c = ensureContext();
+        if (!c) return;
+        const now = c.currentTime;
+
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(280, now + 0.44);
+        osc.frequency.exponentialRampToValueAtTime(1120, now + 0.55);
+
+        gain.gain.setValueAtTime(0.001, now + 0.44);
+        gain.gain.linearRampToValueAtTime(0.32, now + 0.46);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now + 0.44);
+        osc.stop(now + 0.6);
+      }
+
+      return {
+        setEnabled,
+        isEnabled,
+        playDiagonalArrowRelease,
+        playBlockedNudge,
+        playWaterPour,
+        playCapClose
+      };
+    })();
+
+    function toggleSound() {
+      const next = !SoundEngine.isEnabled();
+      SoundEngine.setEnabled(next);
+      document.getElementById('soundIcon').textContent = next ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = next ? 'અવાજ ચાલુ' : 'અવાજ બંધ';
+    }
+
+    /* =====================================================================
+       3. MENU & TWO-GAME VIEW SWITCHING
+       ===================================================================== */
+    const views = {
+      menu: document.getElementById('menuView'),
+      arrow: document.getElementById('arrowGameView'),
+      bottle: document.getElementById('bottleGameView')
+    };
+
+    function openMenu() {
+      Object.values(views).forEach(el => el.classList.add('hidden'));
+      views.menu.classList.remove('hidden');
+      document.getElementById('backToMenuBtn').classList.add('hidden');
+      document.getElementById('headerTitle').innerHTML =
+        'મનોરંજન રમત કેન્દ્ર <span class="text-amber-400 font-extrabold text-xs sm:text-sm">| ૨ રમતો • ૧૫૦૦ લેવલ</span>';
+    }
+
+    function openGame(gameKey) {
+      Object.values(views).forEach(el => el.classList.add('hidden'));
+      views[gameKey].classList.remove('hidden');
+      document.getElementById('backToMenuBtn').classList.remove('hidden');
+      document.getElementById('backToMenuBtn').classList.add('inline-flex');
+
+      if (gameKey === 'arrow') {
+        document.getElementById('headerTitle').textContent = 'મોટા ડિઝાઇનવાળા ત્રાસા લાઇટવાળા છૂટા તીર — ૧૫૦૦ લેવલ';
+        initArrowLevel(progression.arrow.level);
+      } else if (gameKey === 'bottle') {
+        document.getElementById('headerTitle').textContent = 'અસલી બોટલ ગેમ — ૧૫૦૦ લેવલ';
+        initBottleGame(progression.bottle.level);
+      }
+    }
+
+    /* =====================================================================
+       4. GAME 1: BIG STYLED DIAGONAL LIGHT-BEAM RELEASE ARROWS (1,500 LEVELS)
+       ===================================================================== */
+    const arrowState = {
+      size: 5,
+      arrows: []
+    };
+
+    // Diagonal & cardinal release vectors: UR (Up-Right), DR (Down-Right), UL (Up-Left), DL (Down-Left)
+    const DIAG_VECTORS = {
+      UR: { dr: -1, dc: 1, deg: -45, label: 'ઉપર-જમણે ત્રાસું' },
+      DR: { dr: 1, dc: 1, deg: 45, label: 'નીચે-જમણે ત્રાસું' },
+      UL: { dr: -1, dc: -1, deg: -135, label: 'ઉપર-ડાબે ત્રાસું' },
+      DL: { dr: 1, dc: -1, deg: 135, label: 'નીચે-ડાબે ત્રાસું' }
+    };
+
+    const DIAG_KEYS = Object.keys(DIAG_VECTORS);
+
+    const ARROW_THEMES = [
+      { primary: '#facc15', secondary: '#f97316', beam: 'rgba(253, 224, 71, 0.42)' },
+      { primary: '#38bdf8', secondary: '#6366f1', beam: 'rgba(56, 189, 248, 0.42)' },
+      { primary: '#34d399', secondary: '#06b6d4', beam: 'rgba(52, 211, 153, 0.42)' },
+      { primary: '#f472b6', secondary: '#a855f7', beam: 'rgba(244, 114, 182, 0.42)' }
+    ];
+
+    function buildDiagonalArrowsForLevel(lvl) {
+      const st = getStageInfo(lvl);
+      const count = Math.min(10, 5 + ((lvl + st.stageNumber) % 6));
+      const used = new Set();
+      const arrows = [];
+      let seed = lvl * 73 + st.stageNumber * 19;
+
+      for (let i = 0; i < count; i++) {
+        let r = 0;
+        let c = 0;
+        let guard = 0;
+        do {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          r = Math.floor((seed / 4294967296) * arrowState.size);
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          c = Math.floor((seed / 4294967296) * arrowState.size);
+          guard++;
+        } while (used.has(`${r},${c}`) && guard < 50);
+
+        if (used.has(`${r},${c}`)) continue;
+        used.add(`${r},${c}`);
+
+        // Pick diagonal direction; tilt toward outer border on edge cells so puzzles remain solvable
+        let dir = DIAG_KEYS[(seed + i) % DIAG_KEYS.length];
+        if (r === 0 && c < 4 && i % 2 === 0) dir = 'UR';
+        else if (r === 0 && c > 0 && i % 2 === 1) dir = 'UL';
+        else if (r === 4 && c < 4 && i % 2 === 0) dir = 'DR';
+        else if (r === 4 && c > 0 && i % 2 === 1) dir = 'DL';
+
+        const theme = ARROW_THEMES[(i + lvl + st.stageNumber) % ARROW_THEMES.length];
+        arrows.push({
+          id: i + 1,
+          r,
+          c,
+          dir,
+          theme,
+          released: false,
+          nudging: false
+        });
+      }
+
+      // Guarantee at least one immediately free diagonal light arrow on top-right edge
+      if (arrows.length > 0) {
+        arrows[0].r = 0;
+        arrows[0].c = 3;
+        arrows[0].dir = 'UR';
+        arrows[0].theme = ARROW_THEMES[0];
+      }
+
+      return arrows;
+    }
+
+    function initArrowLevel(lvl) {
+      const safeLvl = Math.min(MAX_LEVELS, Math.max(1, lvl || 1));
+      progression.arrow.level = safeLvl;
+      saveProgress();
+
+      const st = getStageInfo(safeLvl);
+      document.getElementById('arrowStageLabel').textContent =
+        `${toGujNum(st.stageNumber)} / ${toGujNum(st.stagesPerCycle)}`;
+      populateLevelSelect('arrowLevelSelect', safeLvl);
+
+      arrowState.arrows = buildDiagonalArrowsForLevel(safeLvl);
+      document.getElementById('arrowFeedback').textContent =
+        `લેવલ ${toGujNum(safeLvl)} (સ્ટેજ ${toGujNum(st.stageNumber)}) — ત્રાસા લાઇટવાળા તીર પર ટચ કરો!`;
+      renderDiagonalArrows();
+    }
+
+    function isDiagonalPathClear(targetArrow) {
+      const vec = DIAG_VECTORS[targetArrow.dir];
+      let nr = targetArrow.r + vec.dr;
+      let nc = targetArrow.c + vec.dc;
+
+      while (nr >= 0 && nr < arrowState.size && nc >= 0 && nc < arrowState.size) {
+        const blocking = arrowState.arrows.find(a => !a.released && a.r === nr && a.c === nc);
+        if (blocking) return false;
+        nr += vec.dr;
+        nc += vec.dc;
+      }
+      return true;
+    }
+
+    function handleDiagonalArrowTap(arrowId) {
+      const target = arrowState.arrows.find(a => a.id === arrowId && !a.released);
+      if (!target) return;
+
+      if (isDiagonalPathClear(target)) {
+        target.released = true;
+        SoundEngine.playDiagonalArrowRelease();
+        document.getElementById('arrowFeedback').textContent =
+          `✨ ત્રાસું તીર લાઇટ સાથે છૂટું થયું!`;
+        renderDiagonalArrows();
+
+        const remaining = arrowState.arrows.filter(a => !a.released).length;
+        if (remaining === 0) {
+          const finishedLvl = progression.arrow.level;
+          const nextLvl = finishedLvl < MAX_LEVELS ? finishedLvl + 1 : 1;
+          progression.arrow.level = nextLvl;
+          saveProgress();
+
+          document.getElementById('arrowFeedback').textContent =
+            `શાબાશ! લેવલ ${toGujNum(finishedLvl)} પૂરું થયું!`;
+
+          completeLevelWithAdCheck('arrow', 'મોટા ત્રાસા લાઇટ તીર', finishedLvl, () => {
+            initArrowLevel(nextLvl);
+          });
+        }
+      } else {
+        target.nudging = true;
+        SoundEngine.playBlockedNudge();
+        document.getElementById('arrowFeedback').textContent =
+          'આગળ ત્રાસા રસ્તામાં બીજું તીર છે — પહેલાં તેનો રસ્તો ખાલી કરો!';
+        renderDiagonalArrows();
+        setTimeout(() => {
+          target.nudging = false;
+          renderDiagonalArrows();
+        }, 300);
+      }
+    }
+
+    function renderDiagonalArrows() {
+      const arena = document.getElementById('arrowArena');
+      arena.innerHTML = '';
+      const remaining = arrowState.arrows.filter(a => !a.released).length;
+      document.getElementById('arrowRemainingLabel').textContent = toGujNum(remaining);
+
+      // Open space: no borders or boxes around arrows; only subtle stars in empty spots
+      for (let r = 0; r < arrowState.size; r++) {
+        for (let c = 0; c < arrowState.size; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'flex items-center justify-center relative';
+
+          const arrow = arrowState.arrows.find(a => !a.released && a.r === r && a.c === c);
+          if (arrow) {
+            const vec = DIAG_VECTORS[arrow.dir];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.onclick = () => handleDiagonalArrowTap(arrow.id);
+            btn.setAttribute('aria-label', `${vec.label} તીર`);
+            btn.className =
+              'w-full h-full flex items-center justify-center cursor-pointer focus:outline-none transition-transform hover:scale-110 active:scale-90 ' +
+              (arrow.nudging ? 'arrow-nudge' : '');
+
+            // Big stylized decorative diagonal arrow with glowing light beam
+            btn.innerHTML = `
+              <svg
+                viewBox="0 0 100 100"
+                class="w-16 h-16 sm:w-20 sm:h-20 overflow-visible"
+                style="transform: rotate(${vec.deg}deg); filter: drop-shadow(0 0 12px ${arrow.theme.beam});"
+              >
+                <defs>
+                  <linearGradient id="grad_arr_${arrow.id}" x1="0%" y1="50%" x2="100%" y2="50%">
+                    <stop offset="0%" stop-color="${arrow.theme.secondary}" />
+                    <stop offset="65%" stop-color="${arrow.theme.primary}" />
+                    <stop offset="100%" stop-color="#ffffff" />
+                  </linearGradient>
+                </defs>
+                <!-- Glowing light beam trail ahead of arrow tip -->
+                <polygon
+                  points="62,42 118,22 118,78 62,58"
+                  fill="${arrow.theme.beam}"
+                  class="light-beam-glow"
+                />
+                <!-- Decorative shaft with pattern -->
+                <rect
+                  x="12"
+                  y="39"
+                  width="54"
+                  height="22"
+                  rx="9"
+                  fill="url(#grad_arr_${arrow.id})"
+                  stroke="#ffffff"
+                  stroke-width="2.5"
+                />
+                <circle cx="28" cy="50" r="3.5" fill="#0f172a" opacity="0.45" />
+                <circle cx="44" cy="50" r="3.5" fill="#0f172a" opacity="0.45" />
+                <!-- Large arrow head -->
+                <polygon
+                  points="58,20 94,50 58,80"
+                  fill="url(#grad_arr_${arrow.id})"
+                  stroke="#ffffff"
+                  stroke-width="2.5"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            `;
+            cell.appendChild(btn);
+          } else {
+            const sparkle = document.createElement('span');
+            sparkle.className = 'w-1.5 h-1.5 rounded-full bg-amber-200/25';
+            cell.appendChild(sparkle);
+          }
+
+          arena.appendChild(cell);
+        }
+      }
+    }
+
+    /* =====================================================================
+       5. GAME 2: REALISTIC GLASS WATER BOTTLE SORT (1,500 LEVELS)
+       ===================================================================== */
+    const WATER_COLORS = {
+      blue: { label: 'વાદળી', hex: '#0284c7', light: '#7dd3fc' },
+      emerald: { label: 'લીલું', hex: '#059669', light: '#6ee7b7' },
+      amber: { label: 'કેસરી', hex: '#d97706', light: '#fcd34d' },
+      violet: { label: 'જાંબલી', hex: '#7c3aed', light: '#d8b4fe' }
+    };
+
+    const WATER_KEYS = Object.keys(WATER_COLORS);
+
+    const bottleState = {
+      capacity: 4,
+      selectedIndex: null,
+      bottles: []
+    };
+
+    function initBottleGame(lvl) {
+      const safeLvl = Math.min(MAX_LEVELS, Math.max(1, lvl || progression.bottle.level || 1));
+      progression.bottle.level = safeLvl;
+      saveProgress();
+
+      const st = getStageInfo(safeLvl);
+      document.getElementById('bottleStageLabel').textContent =
+        `${toGujNum(st.stageNumber)} / ${toGujNum(st.stagesPerCycle)}`;
+      populateLevelSelect('bottleLevelSelect', safeLvl);
+
+      const units = [];
+      WATER_KEYS.forEach(k => {
+        for (let i = 0; i < 4; i++) units.push(k);
+      });
+
+      let s = safeLvl * 131 + st.stageNumber * 37;
+      for (let i = units.length - 1; i > 0; i--) {
+        s = (s * 1664525 + 1013904223) % 4294967296;
+        const j = Math.floor((s / 4294967296) * (i + 1));
+        const tmp = units[i];
+        units[i] = units[j];
+        units[j] = tmp;
+      }
+
+      const bottles = [];
+      for (let b = 0; b < 4; b++) {
+        bottles.push({ layers: units.slice(b * 4, b * 4 + 4), sealed: false });
+      }
+      bottles.push({ layers: [], sealed: false });
+      bottles.push({ layers: [], sealed: false });
+
+      bottleState.bottles = bottles;
+      bottleState.selectedIndex = null;
+      document.getElementById('pourArcSvg').classList.add('hidden');
+      document.getElementById('bottleStatus').textContent =
+        `લેવલ ${toGujNum(safeLvl)} (સ્ટેજ ${toGujNum(st.stageNumber)}) — કાચની બોટલમાંથી પાણી રેડો!`;
+      renderGlassBottles();
+    }
+
+    function isBottleFullSingleColor(bottle) {
+      if (bottle.layers.length !== bottleState.capacity) return false;
+      const first = bottle.layers[0];
+      return bottle.layers.every(c => c === first);
+    }
+
+    function handleGlassBottleClick(idx) {
+      const clicked = bottleState.bottles[idx];
+      if (clicked.sealed) {
+        document.getElementById('bottleStatus').textContent =
+          'આ બોટલ ભરાઈ ગઈ છે અને તેનું ઢાંકણ બંધ છે!';
+        return;
+      }
+
+      if (bottleState.selectedIndex === null) {
+        if (clicked.layers.length === 0) {
+          document.getElementById('bottleStatus').textContent =
+            'ખાલી કાચની બોટલ નહીં, પાણી ભરેલી બોટલ પસંદ કરો.';
+          return;
+        }
+        bottleState.selectedIndex = idx;
+        document.getElementById('bottleStatus').textContent =
+          'હવે જે કાચની બોટલમાં પાણી રેડવું હોય તેના પર ટચ કરો.';
+        renderGlassBottles();
+        return;
+      }
+
+      if (bottleState.selectedIndex === idx) {
+        bottleState.selectedIndex = null;
+        document.getElementById('bottleStatus').textContent = 'પસંદગી રદ કરી.';
+        renderGlassBottles();
+        return;
+      }
+
+      const source = bottleState.bottles[bottleState.selectedIndex];
+      const target = clicked;
+      const sourceTop = source.layers[source.layers.length - 1];
+      const targetTop = target.layers[target.layers.length - 1];
+
+      const canPour =
+        source.layers.length > 0 &&
+        target.layers.length < bottleState.capacity &&
+        (target.layers.length === 0 || targetTop === sourceTop);
+
+      if (!canPour) {
+        SoundEngine.playBlockedNudge();
+        bottleState.selectedIndex = null;
+        document.getElementById('bottleStatus').textContent =
+          'અહીં પાણી રેડી શકાય તેમ નથી — સરખો રંગ અથવા ખાલી જગ્યા તપાસો.';
+        renderGlassBottles();
+        return;
+      }
+
+      while (
+        source.layers.length > 0 &&
+        source.layers[source.layers.length - 1] === sourceTop &&
+        target.layers.length < bottleState.capacity
+      ) {
+        target.layers.push(source.layers.pop());
+      }
+
+      SoundEngine.playWaterPour();
+      const pourSvg = document.getElementById('pourArcSvg');
+      const streamPath = document.getElementById('pourArcStreamPath');
+      streamPath.setAttribute('stroke', WATER_COLORS[sourceTop].light);
+      pourSvg.classList.remove('hidden');
+      setTimeout(() => pourSvg.classList.add('hidden'), 560);
+
+      let justSealed = false;
+      if (isBottleFullSingleColor(target)) {
+        target.sealed = true;
+        justSealed = true;
+        SoundEngine.playCapClose();
+      }
+
+      bottleState.selectedIndex = null;
+      document.getElementById('bottleStatus').textContent = justSealed
+        ? '💧 કાચની બોટલ પૂરી ભરાઈ અને ઢાંકણ બંધ થઈ ગયું!'
+        : '🫗 ગ્લાસમાંથી પાણી રેડાતું હોય તેવા અવાજ સાથે પાણી રેડાયું!';
+
+      renderGlassBottles();
+
+      const allComplete = bottleState.bottles.every(
+        b => b.sealed || b.layers.length === 0
+      );
+      if (allComplete) {
+        const finishedLvl = progression.bottle.level;
+        const nextLvl = finishedLvl < MAX_LEVELS ? finishedLvl + 1 : 1;
+        progression.bottle.level = nextLvl;
+        saveProgress();
+
+        document.getElementById('bottleStatus').textContent =
+          `અભિનંદન! લેવલ ${toGujNum(finishedLvl)} પૂરું થયું!`;
+
+        completeLevelWithAdCheck('bottle', 'અસલી બોટલ ગેમ', finishedLvl, () => {
+          initBottleGame(nextLvl);
+        });
+      }
+    }
+
+    function renderGlassBottles() {
+      const container = document.getElementById('bottlesContainer');
+      container.innerHTML = '';
+
+      let sealedCount = 0;
+      bottleState.bottles.forEach((b, idx) => {
+        if (b.sealed) sealedCount++;
+        const isSelected = bottleState.selectedIndex === idx;
+
+        const wrapper = document.createElement('button');
+        wrapper.type = 'button';
+        wrapper.onclick = () => handleGlassBottleClick(idx);
+        wrapper.className =
+          'flex flex-col items-center cursor-pointer focus:outline-none transition-transform ' +
+          (isSelected ? '-translate-y-2.5 scale-105' : 'hover:-translate-y-1');
+
+        // Bottle Cap (snaps closed with sound when bottle fills with single color)
+        const cap = document.createElement('div');
+        cap.className =
+          'w-10 h-4 rounded-t-lg border-2 transition-all ' +
+          (b.sealed
+            ? 'cap-animate bg-emerald-400 border-emerald-100 shadow-md shadow-emerald-400/50'
+            : 'bg-slate-700/75 border-slate-500/60 opacity-60');
+
+        // Glass Neck Rim
+        const neck = document.createElement('div');
+        neck.className = 'w-11 h-2 bg-sky-100/20 border-x-2 border-sky-100/60';
+
+        // Realistic Glass Bottle Body
+        const body = document.createElement('div');
+        body.className =
+          'realistic-glass-bottle w-16 sm:w-20 h-36 sm:h-44 rounded-b-[26px] rounded-t-2xl border-2 p-1.5 flex flex-col-reverse gap-1 overflow-hidden ' +
+          (isSelected
+            ? 'border-amber-300 ring-4 ring-amber-400/35'
+            : b.sealed
+            ? 'border-emerald-300'
+            : 'border-sky-100/75');
+
+        const specular = document.createElement('span');
+        specular.className = 'glass-specular-streak';
+        body.appendChild(specular);
+
+        for (let s = 0; s < bottleState.capacity; s++) {
+          const colorKey = b.layers[s];
+          const layerDiv = document.createElement('div');
+          layerDiv.className = 'w-full flex-1 rounded-xl transition-all duration-300 relative overflow-hidden';
+          if (colorKey) {
+            const cObj = WATER_COLORS[colorKey];
+            layerDiv.style.background = `linear-gradient(180deg, ${cObj.light}d9 0%, ${cObj.hex}f2 100%)`;
+            layerDiv.innerHTML = `
+              <span class="water-wave block w-[135%] h-2 bg-white/35 rounded-full -mt-0.5"></span>
+              <span class="bubble-dot absolute bottom-1 left-3 w-1.5 h-1.5 rounded-full bg-white/80"></span>
+              <span class="bubble-dot absolute bottom-0 right-4 w-1 h-1 rounded-full bg-white/75" style="animation-delay: 0.7s;"></span>
+            `;
+          } else {
+            layerDiv.className += ' bg-transparent';
+          }
+          body.appendChild(layerDiv);
+        }
+
+        const label = document.createElement('span');
+        label.className = 'mt-1.5 text-xs font-bold ' + (b.sealed ? 'text-emerald-400' : 'text-slate-300');
+        label.textContent = b.sealed ? 'ઢાંકણ બંધ ✓' : `બોટલ ${toGujNum(idx + 1)}`;
+
+        wrapper.appendChild(cap);
+        wrapper.appendChild(neck);
+        wrapper.appendChild(body);
+        wrapper.appendChild(label);
+        container.appendChild(wrapper);
+      });
+
+      document.getElementById('sealedBottlesLabel').textContent = toGujNum(sealedCount);
+    }
+
+    /* =====================================================================
+       6. INITIALIZATION
+       ===================================================================== */
+    window.addEventListener('load', () => {
+      loadProgress();
+      populateLevelSelect('arrowLevelSelect', progression.arrow.level);
+      populateLevelSelect('bottleLevelSelect', progression.bottle.level);
+      initArrowLevel(progression.arrow.level);
+      initBottleGame(progression.bottle.level);
+    });
+  </script>
+</body>
+</html>
+```

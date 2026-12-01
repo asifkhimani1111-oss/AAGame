@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>A&amp;A GAME — Arcade Game World</title>
+  <title>A&amp;A GAME — 4500 Levels Arcade World</title>
   <style>
     * {
       box-sizing: border-box;
@@ -42,39 +42,40 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      background: radial-gradient(circle at top, rgba(24, 18, 66, 0.78), rgba(6, 7, 24, 0.92));
-      gap: 12px;
+      padding: 16px;
+      background: radial-gradient(circle at top, rgba(28, 20, 74, 0.84), rgba(6, 7, 24, 0.95));
+      gap: 10px;
       z-index: 10;
     }
     .menu-title {
-      font-size: clamp(26px, 6vw, 40px);
+      font-size: clamp(25px, 6vw, 38px);
       font-weight: 900;
       letter-spacing: 1px;
       text-align: center;
-      text-shadow: 0 0 18px rgba(80, 247, 255, 0.65);
+      text-shadow: 0 0 18px rgba(80, 247, 255, 0.7);
     }
     .menu-sub {
-      font-size: 13px;
-      letter-spacing: 2px;
+      font-size: 12px;
+      letter-spacing: 1.5px;
       color: #9be7ff;
-      margin-bottom: 6px;
+      margin-bottom: 4px;
+      text-align: center;
     }
     .game-card-btn {
       width: min(420px, 92vw);
-      padding: 14px 18px;
+      padding: 13px 16px;
       border-radius: 16px;
       border: 1.5px solid rgba(110, 245, 255, 0.45);
-      background: linear-gradient(135deg, rgba(25, 34, 88, 0.85), rgba(14, 16, 46, 0.92));
+      background: linear-gradient(135deg, rgba(25, 34, 88, 0.88), rgba(14, 16, 46, 0.94));
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: space-between;
       cursor: pointer;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      transition: transform 0.12s ease;
     }
     .game-card-btn:active {
       transform: scale(0.97);
@@ -86,21 +87,22 @@
       border-radius: 999px;
       font-size: 12px;
       color: #7ef9ff;
+      white-space: nowrap;
     }
     .row-btns {
       width: min(420px, 92vw);
       display: flex;
-      gap: 10px;
-      margin-top: 4px;
+      gap: 8px;
+      margin-top: 2px;
     }
     .small-btn {
       flex: 1;
-      padding: 11px 12px;
+      padding: 10px 10px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.22);
       background: rgba(255, 255, 255, 0.08);
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -115,33 +117,34 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       z-index: 8;
       pointer-events: none;
     }
     .hud-group {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       pointer-events: auto;
     }
     .hud-btn {
-      padding: 8px 12px;
+      padding: 7px 10px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(12, 16, 42, 0.85);
+      background: rgba(12, 16, 42, 0.88);
       color: #fff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
     }
     .hud-pill {
-      padding: 8px 12px;
+      padding: 7px 10px;
       border-radius: 10px;
-      background: rgba(12, 16, 42, 0.85);
+      background: rgba(12, 16, 42, 0.88);
       border: 1px solid rgba(80, 247, 255, 0.35);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #9bf6ff;
+      white-space: nowrap;
     }
     .bubble-picker {
       position: absolute;
@@ -153,7 +156,7 @@
       gap: 8px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(12, 16, 44, 0.9);
+      background: rgba(12, 16, 44, 0.92);
       border: 1px solid rgba(126, 249, 255, 0.35);
       z-index: 9;
     }
@@ -180,9 +183,9 @@
       text-align: center;
       padding: 8px 12px;
       border-radius: 12px;
-      background: rgba(10, 13, 36, 0.88);
+      background: rgba(10, 13, 36, 0.9);
       border: 1px solid rgba(255, 255, 255, 0.16);
-      font-size: 12.5px;
+      font-size: 12px;
       color: #e8f7ff;
       z-index: 8;
       pointer-events: none;
@@ -215,7 +218,7 @@
           <button class="hud-btn" id="btnHome">⌂ HOME</button>
           <button class="hud-btn" id="btnSound">🔊 ON</button>
         </div>
-        <div class="hud-pill" id="hudLevel">LEVEL 1</div>
+        <div class="hud-pill" id="hudLevel">LVL 1 / 1500</div>
         <div class="hud-group">
           <button class="hud-btn" id="btnRestart">↻ RESTART</button>
         </div>
@@ -236,32 +239,33 @@
 
     <div class="menu-overlay" id="menu">
       <div class="menu-title">👑 A&amp;A GAME 👑</div>
-      <div class="menu-sub">ARCADE GAME WORLD</div>
+      <div class="menu-sub">1500 × 3 = 4500 LEVELS ARCADE WORLD</div>
 
       <button class="game-card-btn" id="openArrow">
-        <span>✨ ARROW LIGHT PUZZLE</span>
-        <span class="lvl-badge" id="menuArrowLvl">LVL 1</span>
+        <span>⚡ ARROW LIGHT PUZZLE</span>
+        <span class="lvl-badge" id="menuArrowLvl">1 / 1500</span>
       </button>
 
       <button class="game-card-btn" id="openWater">
         <span>🧪 WATER SORT BOTTLE</span>
-        <span class="lvl-badge" id="menuWaterLvl">LVL 1</span>
+        <span class="lvl-badge" id="menuWaterLvl">1 / 1500</span>
       </button>
 
       <button class="game-card-btn" id="openBubble">
         <span>🫧 BUBBLE SHOOTER</span>
-        <span class="lvl-badge" id="menuBubbleLvl">LVL 1</span>
+        <span class="lvl-badge" id="menuBubbleLvl">1 / 1500</span>
       </button>
 
       <div class="row-btns">
         <button class="small-btn" id="menuSound">🔊 SOUND: ON</button>
-        <button class="small-btn" id="menuReset">🗑 RESET SAVE</button>
+        <button class="small-btn" id="menuJump">+50 LEVEL</button>
+        <button class="small-btn" id="menuReset">🗑 RESET</button>
       </div>
     </div>
   </div>
 
   <script>
-    const SAVE_KEY = "aa_game_web_v2";
+    const SAVE_KEY = "aa_game_4500_v1";
     const MAX_LEVEL = 1500;
 
     const state = {
@@ -339,9 +343,9 @@
     window.addEventListener("resize", resize);
 
     function syncUI() {
-      document.getElementById("menuArrowLvl").textContent = "LVL " + state.arrowLvl;
-      document.getElementById("menuWaterLvl").textContent = "LVL " + state.waterLvl;
-      document.getElementById("menuBubbleLvl").textContent = "LVL " + state.bubbleLvl;
+      document.getElementById("menuArrowLvl").textContent = `${state.arrowLvl} / ${MAX_LEVEL}`;
+      document.getElementById("menuWaterLvl").textContent = `${state.waterLvl} / ${MAX_LEVEL}`;
+      document.getElementById("menuBubbleLvl").textContent = `${state.bubbleLvl} / ${MAX_LEVEL}`;
       const sText = state.soundOn ? "ON" : "OFF";
       document.getElementById("menuSound").textContent = "🔊 SOUND: " + sText;
       document.getElementById("btnSound").textContent = "🔊 " + sText;
@@ -362,20 +366,17 @@
     }
 
     // =========================================================================
-    // 1. ARROW LIGHT PUZZLE (Fixed diagonal movement & hit detection)
+    // 1. ARROW LIGHT PUZZLE (Exciting dash-launch + beam trail + sparks)
     // =========================================================================
     const arrowState = {
       cols: 5,
       rows: 5,
       items: [],
-      particles: []
+      particles: [],
+      beams: [],
+      combo: 0
     };
 
-    // Canvas coords: +x is right, +y is down
-    // Top-right ↗ : dx = +1, dy = -1, angle = -45 deg
-    // Bottom-right ↘ : dx = +1, dy = +1, angle = +45 deg
-    // Bottom-left ↙ : dx = -1, dy = +1, angle = +135 deg
-    // Top-left ↖ : dx = -1, dy = -1, angle = -135 deg
     const DIAGONALS = [
       { angle: -Math.PI * 0.25, dx: 1, dy: -1, color: "#50f7ff" },
       { angle: Math.PI * 0.25, dx: 1, dy: 1, color: "#ff6bff" },
@@ -383,16 +384,12 @@
       { angle: -Math.PI * 0.75, dx: -1, dy: -1, color: "#5cff9d" }
     ];
 
-    function isArrowActive(it) {
-      return !it.gone;
-    }
-
     function arrowCanExit(item) {
       let nr = item.r + item.dy;
       let nc = item.c + item.dx;
       while (nr >= 0 && nr < arrowState.rows && nc >= 0 && nc < arrowState.cols) {
         const blocker = arrowState.items.find(
-          other => isArrowActive(other) && other.r === nr && other.c === nc
+          other => !other.gone && other.r === nr && other.c === nc
         );
         if (blocker) return false;
         nr += item.dy;
@@ -402,19 +399,19 @@
     }
 
     function arrowHasAnyExit() {
-      return arrowState.items.some(it => isArrowActive(it) && !it.flying && arrowCanExit(it));
+      return arrowState.items.some(it => !it.gone && !it.flying && arrowCanExit(it));
     }
 
     function layoutArrows() {
       const padX = 24;
       const topY = 82;
-      const botY = viewH - 76;
+      const botY = viewH - 74;
       const usableW = Math.min(viewW - padX * 2, 460);
       const usableH = Math.max(240, botY - topY);
       const cellW = usableW / arrowState.cols;
       const cellH = usableH / arrowState.rows;
       const startX = (viewW - usableW) / 2;
-      const len = Math.min(cellW, cellH) * 0.36;
+      const len = Math.min(cellW, cellH) * 0.37;
 
       for (const it of arrowState.items) {
         it.len = len;
@@ -434,10 +431,12 @@
       bubblePickerEl.style.display = "none";
       menuEl.style.display = "none";
       hudEl.style.display = "block";
-      hudLevelEl.textContent = `ARROW • LVL ${state.arrowLvl}`;
+      hudLevelEl.textContent = `ARROW ${state.arrowLvl}/${MAX_LEVEL}`;
       arrowState.particles = [];
+      arrowState.beams = [];
+      arrowState.combo = 0;
 
-      for (let attempt = 0; attempt < 40; attempt++) {
+      for (let attempt = 0; attempt < 50; attempt++) {
         arrowState.items = [];
         for (let r = 0; r < arrowState.rows; r++) {
           for (let c = 0; c < arrowState.cols; c++) {
@@ -461,38 +460,31 @@
         layoutArrows();
         if (arrowHasAnyExit()) break;
       }
-      setMsg("જે ત્રાંસા તીરની આગળ કોઈ તીર ન હોય તેના પર ટચ કરો");
+      setMsg("⚡ ખુલ્લા રસ્તાવાળા ત્રાંસા તીર પર ટચ કરો — જોરદાર લાઈટ ટ્રેઈલ સાથે બહાર નીકળશે!");
     }
 
-    function handleArrowTap(px, py) {
-      if (state.levelDone) return;
-      let picked = null;
-      for (const it of arrowState.items) {
-        if (it.gone || it.flying) continue;
-        const halfW = it.cellW * 0.48;
-        const halfH = it.cellH * 0.48;
-        if (Math.abs(px - it.x) <= halfW && Math.abs(py - it.y) <= halfH) {
-          picked = it;
-          break;
-        }
-      }
-      if (!picked) return;
+    function launchArrow(picked) {
+      arrowState.combo++;
+      const pitchBoost = Math.min(450, arrowState.combo * 35);
+      beep(680 + pitchBoost, 0.13, "triangle");
 
-      if (!arrowCanExit(picked)) {
-        beep(175, 0.12, "sawtooth");
-        setMsg("આ તીરનો રસ્તો બંધ છે! ખુલ્લા રસ્તાવાળું તીર પસંદ કરો.");
-        return;
-      }
+      arrowState.beams.push({
+        x1: picked.x,
+        y1: picked.y,
+        x2: picked.x + picked.dx * 160,
+        y2: picked.y + picked.dy * 160,
+        color: picked.color,
+        alpha: 0.95
+      });
 
-      beep(780, 0.12, "triangle");
       picked.flying = true;
-      const speed = 16;
+      const speed = 22; // Fast snappy launch
       picked.vx = picked.dx * speed;
       picked.vy = picked.dy * speed;
 
-      for (let i = 0; i < 12; i++) {
+      for (let i = 0; i < 16; i++) {
         const a = Math.random() * Math.PI * 2;
-        const sp = 2 + Math.random() * 3.5;
+        const sp = 2.5 + Math.random() * 4.5;
         arrowState.particles.push({
           x: picked.x, y: picked.y,
           vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
@@ -501,12 +493,42 @@
       }
     }
 
+    function handleArrowTap(px, py) {
+      if (state.levelDone) return;
+      let picked = null;
+      for (const it of arrowState.items) {
+        if (it.gone || it.flying) continue;
+        if (Math.abs(px - it.x) <= it.cellW * 0.48 && Math.abs(py - it.y) <= it.cellH * 0.48) {
+          picked = it;
+          break;
+        }
+      }
+      if (!picked) return;
+
+      if (!arrowCanExit(picked)) {
+        arrowState.combo = 0;
+        beep(175, 0.12, "sawtooth");
+        setMsg("આ તીરનો રસ્તો બંધ છે! બીજું તીર પસંદ કરો.");
+        return;
+      }
+
+      launchArrow(picked);
+    }
+
     function updateArrow() {
       let anyJustExited = false;
       for (const it of arrowState.items) {
         if (it.flying && !it.gone) {
           it.x += it.vx;
           it.y += it.vy;
+          if (Math.random() < 0.75) {
+            arrowState.particles.push({
+              x: it.x, y: it.y,
+              vx: (Math.random() - 0.5) * 2,
+              vy: (Math.random() - 0.5) * 2,
+              color: it.color, life: 0.75
+            });
+          }
           if (it.x < -70 || it.x > viewW + 70 || it.y < -70 || it.y > viewH + 70) {
             it.gone = true;
             it.flying = false;
@@ -518,11 +540,16 @@
         checkArrowCompletion();
       }
 
+      for (let i = arrowState.beams.length - 1; i >= 0; i--) {
+        arrowState.beams[i].alpha -= 0.055;
+        if (arrowState.beams[i].alpha <= 0) arrowState.beams.splice(i, 1);
+      }
+
       for (let i = arrowState.particles.length - 1; i >= 0; i--) {
         const p = arrowState.particles[i];
         p.x += p.vx;
         p.y += p.vy;
-        p.life -= 0.04;
+        p.life -= 0.045;
         if (p.life <= 0) arrowState.particles.splice(i, 1);
       }
     }
@@ -533,8 +560,8 @@
         state.levelDone = true;
         state.arrowLvl = Math.min(MAX_LEVEL, state.arrowLvl + 1);
         saveProgress();
-        beep(940, 0.22, "sine");
-        setMsg("LEVEL COMPLETE! 🎉 બધા તીર બહાર નીકળી ગયા!");
+        beep(960, 0.24, "sine");
+        setMsg(`LEVEL COMPLETE! 🎉 (Level ${state.arrowLvl}/${MAX_LEVEL})`);
         btnNextEl.style.display = "block";
       } else if (remaining.length > 0 && !arrowHasAnyExit()) {
         setMsg("હવે કોઈ તીર બહાર નીકળી શકે તેમ નથી — RESTART દબાવો");
@@ -545,13 +572,27 @@
       ctx.fillStyle = "#060718";
       ctx.fillRect(0, 0, viewW, viewH);
 
+      for (const b of arrowState.beams) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, b.alpha);
+        ctx.strokeStyle = b.color;
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 18;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       for (const it of arrowState.items) {
         if (it.gone) continue;
         ctx.save();
         ctx.translate(it.x, it.y);
         ctx.rotate(it.angle);
         ctx.shadowColor = it.color;
-        ctx.shadowBlur = 14;
+        ctx.shadowBlur = 15;
         ctx.strokeStyle = it.color;
         ctx.lineWidth = 3.2;
         ctx.lineCap = "round";
@@ -573,26 +614,29 @@
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.color;
         ctx.beginPath();
-        ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, 3.4, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
     }
 
     // =========================================================================
-    // 2. WATER SORT BOTTLE (Real bottle movement, tilt, pouring liquid & cap)
+    // 2. WATER SORT BOTTLE (Tall round open-top tube, real pouring, cap seals
+    //    when full!)
     // =========================================================================
     const WATER_COLORS = {
-      red: { main: "#ff3b5c", light: "#ff8ca1", dark: "#a8112b" },
-      blue: { main: "#298dff", light: "#91c6ff", dark: "#114ea1" },
-      green: { main: "#1fd17a", light: "#85f5be", dark: "#0c7d45" },
-      gold: { main: "#ffbe2e", light: "#ffe38f", dark: "#b07600" }
+      red: { main: "#ff3b5c", light: "#ff99ac", dark: "#9e0e28" },
+      blue: { main: "#298dff", light: "#99caff", dark: "#0f4999" },
+      green: { main: "#1fd17a", light: "#8ef7c3", dark: "#0b7540" },
+      gold: { main: "#ffbe2e", light: "#ffe699", dark: "#a87000" },
+      violet: { main: "#b85cff", light: "#e3bdff", dark: "#5c1a9e" }
     };
 
     const waterState = {
       bottles: [],
       selectedIdx: -1,
-      anim: null
+      anim: null,
+      splashes: []
     };
 
     function layoutBottles() {
@@ -600,12 +644,12 @@
       if (!n) return;
       const cols = n <= 4 ? 2 : 3;
       const rows = Math.ceil(n / cols);
-      const bw = Math.min(82, (viewW - 44) / cols - 12);
-      const bh = Math.min(166, (viewH - 175) / rows - 22);
-      const gapX = Math.min(28, (viewW - cols * bw) / (cols + 1));
+      const bw = Math.min(64, (viewW - 48) / cols - 14); // Slim tall round tube width
+      const bh = Math.min(182, (viewH - 165) / rows - 20); // Tall tube height
+      const gapX = Math.min(34, (viewW - cols * bw) / (cols + 1));
       const totalGridW = cols * bw + (cols - 1) * gapX;
       const startX = (viewW - totalGridW) / 2;
-      const startY = 96;
+      const startY = 92;
 
       for (let i = 0; i < n; i++) {
         const r = Math.floor(i / cols);
@@ -614,7 +658,7 @@
         b.w = bw;
         b.h = bh;
         b.homeX = startX + c * (bw + gapX) + bw / 2;
-        b.homeY = startY + r * (bh + 32) + bh / 2;
+        b.homeY = startY + r * (bh + 28) + bh / 2;
         if (!waterState.anim || (waterState.anim.srcIdx !== i && waterState.anim.dstIdx !== i)) {
           b.x = b.homeX;
           b.y = b.homeY;
@@ -630,15 +674,17 @@
       bubblePickerEl.style.display = "none";
       menuEl.style.display = "none";
       hudEl.style.display = "block";
-      hudLevelEl.textContent = `WATER SORT • LVL ${state.waterLvl}`;
+      hudLevelEl.textContent = `WATER ${state.waterLvl}/${MAX_LEVEL}`;
       waterState.selectedIdx = -1;
       waterState.anim = null;
+      waterState.splashes = [];
 
-      const palette = ["red", "blue", "green"];
-      if (state.waterLvl >= 2) palette.push("gold");
+      const baseColors = ["red", "blue", "green"];
+      if (state.waterLvl >= 2) baseColors.push("gold");
+      if (state.waterLvl >= 5) baseColors.push("violet");
 
       const pool = [];
-      for (const col of palette) {
+      for (const col of baseColors) {
         for (let i = 0; i < 4; i++) pool.push(col);
       }
       for (let i = pool.length - 1; i > 0; i--) {
@@ -647,29 +693,29 @@
       }
 
       waterState.bottles = [];
-      for (let i = 0; i < palette.length; i++) {
+      for (let i = 0; i < baseColors.length; i++) {
         waterState.bottles.push({
           layers: pool.splice(0, 4),
           x: 0, y: 0, homeX: 0, homeY: 0,
-          w: 76, h: 160,
+          w: 60, h: 175,
           tilt: 0,
           capped: false,
-          capAnim: 0
+          capDrop: 0
         });
       }
       for (let e = 0; e < 2; e++) {
         waterState.bottles.push({
           layers: [],
           x: 0, y: 0, homeX: 0, homeY: 0,
-          w: 76, h: 160,
+          w: 60, h: 175,
           tilt: 0,
           capped: false,
-          capAnim: 0
+          capDrop: 0
         });
       }
 
       layoutBottles();
-      setMsg("બોટલ પસંદ કરો અને બીજી બોટલ પર ટચ કરો — પાણી રેડાશે અને ઢાંકણું બંધ થશે!");
+      setMsg("લાંબી ગોળ ખુલ્લી બોટલ પસંદ કરો અને બીજી બોટલ પર ટચ કરો — પાણી ભરાઈને ઢાંકણું બંધ થશે!");
     }
 
     function isBottleCompleted(b) {
@@ -682,7 +728,7 @@
       let clicked = -1;
       for (let i = 0; i < waterState.bottles.length; i++) {
         const b = waterState.bottles[i];
-        if (Math.abs(px - b.x) <= b.w * 0.65 && Math.abs(py - b.y) <= b.h * 0.6) {
+        if (Math.abs(px - b.x) <= b.w * 0.72 && Math.abs(py - b.y) <= b.h * 0.56) {
           clicked = i;
           break;
         }
@@ -699,12 +745,12 @@
           return;
         }
         if (waterState.bottles[clicked].capped) {
-          setMsg("આ બોટલ પૂરી થઈ ગઈ છે અને ઢાંકણું બંધ છે!");
+          setMsg("આ બોટલ પાણીથી ભરાઈ ગઈ છે અને ઢાંકણું બંધ છે!");
           return;
         }
         waterState.selectedIdx = clicked;
         beep(520, 0.08);
-        setMsg("હવે જે બોટલમાં પાણી રેડવું છે તેના પર ટચ કરો");
+        setMsg("હવે જે બોટલમાં પાણી નાખવું છે તેના પર ટચ કરો");
         return;
       }
 
@@ -719,7 +765,7 @@
 
       if (dst.capped || dst.layers.length >= 4) {
         beep(180, 0.12, "sawtooth");
-        setMsg("આ બોટલમાં જગ્યા નથી!");
+        setMsg("આ બોટલ પહેલેથી ભરાઈ ગઈ છે!");
         waterState.selectedIdx = -1;
         return;
       }
@@ -757,9 +803,18 @@
 
     function updateWater() {
       for (const b of waterState.bottles) {
-        if (b.capped && b.capAnim < 1) {
-          b.capAnim = Math.min(1, b.capAnim + 0.07);
+        if (b.capped && b.capDrop < 1) {
+          b.capDrop = Math.min(1, b.capDrop + 0.08);
         }
+      }
+
+      for (let i = waterState.splashes.length - 1; i >= 0; i--) {
+        const sp = waterState.splashes[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.25;
+        sp.life -= 0.04;
+        if (sp.life <= 0) waterState.splashes.splice(i, 1);
       }
 
       const a = waterState.anim;
@@ -768,21 +823,32 @@
       const dst = waterState.bottles[a.dstIdx];
 
       if (a.phase === "moveToTarget") {
-        a.progress += 0.08;
+        a.progress += 0.085;
         const t = Math.min(1, a.progress);
         const ease = 1 - Math.pow(1 - t, 3);
-        const targetX = dst.homeX - a.dirSign * (dst.w * 0.78);
-        const targetY = dst.homeY - dst.h * 0.62;
+        const targetX = dst.homeX - a.dirSign * (dst.w * 0.85);
+        const targetY = dst.homeY - dst.h * 0.58;
         src.x = src.homeX + (targetX - src.homeX) * ease;
         src.y = src.homeY + (targetY - src.homeY) * ease;
-        src.tilt = a.dirSign * 0.95 * ease;
+        src.tilt = a.dirSign * 1.02 * ease;
         if (t >= 1) {
           a.phase = "pour";
           a.progress = 0;
-          beep(760, 0.16, "sine");
+          beep(780, 0.16, "sine");
         }
       } else if (a.phase === "pour") {
-        a.progress += 0.05;
+        a.progress += 0.052;
+        const pal = WATER_COLORS[a.colorKey];
+        if (Math.random() < 0.7) {
+          waterState.splashes.push({
+            x: dst.homeX + (Math.random() - 0.5) * 14,
+            y: dst.homeY - dst.h * 0.35,
+            vx: (Math.random() - 0.5) * 3,
+            vy: -1.5 - Math.random() * 2,
+            color: pal.light,
+            life: 0.9
+          });
+        }
         if (a.progress >= 0.45 && !a.transferred) {
           a.transferred = true;
           for (let k = 0; k < a.pouredCount; k++) {
@@ -791,9 +857,9 @@
           }
           if (isBottleCompleted(dst)) {
             dst.capped = true;
-            dst.capAnim = 0.05;
-            beep(900, 0.18, "triangle");
-            setMsg("બોટલ પૂરી ભરાઈ ગઈ — ઢાંકણું ઢાંકાઈ ગયું! 🔒");
+            dst.capDrop = 0.08;
+            beep(920, 0.2, "triangle");
+            setMsg("પાણી ભરાઈ ગયું — બોટલનું ઢાંકણું બંધ થઈ ગયું! 🔒");
           }
         }
         if (a.progress >= 1) {
@@ -801,14 +867,14 @@
           a.progress = 0;
         }
       } else if (a.phase === "returnHome") {
-        a.progress += 0.08;
+        a.progress += 0.085;
         const t = Math.min(1, a.progress);
         const ease = 1 - Math.pow(1 - t, 3);
-        const curX = dst.homeX - a.dirSign * (dst.w * 0.78);
-        const curY = dst.homeY - dst.h * 0.62;
+        const curX = dst.homeX - a.dirSign * (dst.w * 0.85);
+        const curY = dst.homeY - dst.h * 0.58;
         src.x = curX + (src.homeX - curX) * ease;
         src.y = curY + (src.homeY - curY) * ease;
-        src.tilt = a.dirSign * 0.95 * (1 - ease);
+        src.tilt = a.dirSign * 1.02 * (1 - ease);
         if (t >= 1) {
           src.x = src.homeX;
           src.y = src.homeY;
@@ -826,76 +892,98 @@
         state.waterLvl = Math.min(MAX_LEVEL, state.waterLvl + 1);
         saveProgress();
         beep(980, 0.24, "sine");
-        setMsg("LEVEL COMPLETE! 🎉 બધી બોટલો સરસ ગોઠવાઈ ગઈ!");
+        setMsg(`LEVEL COMPLETE! 🎉 (Level ${state.waterLvl}/${MAX_LEVEL})`);
         btnNextEl.style.display = "block";
       }
     }
 
-    function drawSingleBottle(b, isSelected) {
+    // Draws a tall round cylindrical test-tube bottle open at the top
+    function drawTallRoundBottle(b, isSelected) {
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(b.tilt);
 
       const w = b.w;
       const h = b.h;
-      const bodyTop = -h * 0.30;
-      const bodyH = h * 0.80;
-      const neckTop = -h * 0.48;
+      const topY = -h * 0.46;
+      const botY = h * 0.46;
+      const cylH = botY - topY;
+      const rx = w * 0.46;
+      const ry = Math.min(9, w * 0.16);
 
       if (isSelected) {
         ctx.shadowColor = "#6ef7ff";
         ctx.shadowBlur = 18;
       }
 
-      // Liquid layers inside bottle
-      const layerGap = 2;
-      const layerH = (bodyH - 12) / 4;
+      // Draw liquid layers inside tall round tube
+      const innerH = cylH - ry * 1.4;
+      const layerH = innerH / 4;
       for (let i = 0; i < b.layers.length; i++) {
         const pal = WATER_COLORS[b.layers[i]];
-        const ly = bodyTop + bodyH - 6 - (i + 1) * layerH;
-        const grad = ctx.createLinearGradient(-w / 2, ly, w / 2, ly);
+        const lyBot = botY - ry * 0.5 - i * layerH;
+        const lyTop = lyBot - layerH;
+
+        const grad = ctx.createLinearGradient(-rx, 0, rx, 0);
         grad.addColorStop(0, pal.dark);
-        grad.addColorStop(0.35, pal.light);
+        grad.addColorStop(0.32, pal.light);
         grad.addColorStop(0.7, pal.main);
         grad.addColorStop(1, pal.dark);
 
         ctx.fillStyle = grad;
         ctx.beginPath();
-        ctx.roundRect(-w / 2 + 5, ly + layerGap / 2, w - 10, layerH - layerGap, 5);
+        ctx.roundRect(-rx + 2, lyTop + 1, rx * 2 - 4, layerH - 1.5, 4);
+        ctx.fill();
+
+        // Surface meniscus line on top of each liquid layer
+        ctx.fillStyle = pal.light;
+        ctx.beginPath();
+        ctx.ellipse(0, lyTop + 1.5, rx - 3, ry * 0.35, 0, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Glass bottle body
+      // Tall round glass tube walls (open top mouth)
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = isSelected ? "#8fffff" : "rgba(220, 245, 255, 0.78)";
+      ctx.strokeStyle = isSelected ? "#99ffff" : "rgba(220, 245, 255, 0.82)";
       ctx.lineWidth = isSelected ? 3 : 2.2;
+
       ctx.beginPath();
-      ctx.roundRect(-w / 2, bodyTop, w, bodyH, [12, 12, 22, 22]);
+      ctx.moveTo(-rx, topY);
+      ctx.lineTo(-rx, botY - rx);
+      ctx.arc(0, botY - rx, rx, Math.PI, 0, true);
+      ctx.lineTo(rx, topY);
       ctx.stroke();
 
-      // Bottle neck
+      // Open top rim ellipse
+      ctx.strokeStyle = isSelected ? "#ffffff" : "rgba(180, 235, 255, 0.9)";
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.roundRect(-w * 0.32, neckTop, w * 0.64, bodyTop - neckTop + 4, 4);
+      ctx.ellipse(0, topY, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Glass shine streak
+      // Vertical cylindrical glass highlight reflection
       ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
       ctx.beginPath();
-      ctx.roundRect(-w * 0.34, bodyTop + 8, w * 0.14, bodyH - 18, 6);
+      ctx.roundRect(-rx * 0.68, topY + 6, rx * 0.24, cylH - rx * 0.8, 5);
       ctx.fill();
 
-      // Cap closing on neck when completed
-      if (b.capped || b.capAnim > 0) {
-        const capProgress = b.capped ? Math.max(b.capAnim, 0.25) : b.capAnim;
-        const capTargetY = neckTop - 5;
-        const capStartY = neckTop - 30;
-        const capY = capStartY + (capTargetY - capStartY) * Math.min(1, capProgress);
-        ctx.globalAlpha = Math.min(1, capProgress * 1.2);
-        ctx.fillStyle = "#ffbe2e";
-        ctx.strokeStyle = "#fff4c7";
-        ctx.lineWidth = 1.6;
+      // Cap closing when bottle water is completely filled!
+      if (b.capped || b.capDrop > 0) {
+        const p = b.capped ? Math.max(b.capDrop, 0.25) : b.capDrop;
+        const capY = topY - 26 + 26 * Math.min(1, p);
+        ctx.globalAlpha = Math.min(1, p * 1.25);
+
+        const capGrad = ctx.createLinearGradient(-rx * 1.05, 0, rx * 1.05, 0);
+        capGrad.addColorStop(0, "#b87400");
+        capGrad.addColorStop(0.35, "#ffe680");
+        capGrad.addColorStop(0.75, "#ffbe2e");
+        capGrad.addColorStop(1, "#9c5f00");
+
+        ctx.fillStyle = capGrad;
+        ctx.strokeStyle = "#fff5cc";
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(-w * 0.37, capY, w * 0.74, 12, 4);
+        ctx.roundRect(-rx * 1.04, capY - 6, rx * 2.08, 14, 5);
         ctx.fill();
         ctx.stroke();
       }
@@ -909,7 +997,7 @@
 
       for (let i = 0; i < waterState.bottles.length; i++) {
         if (waterState.anim && waterState.anim.srcIdx === i) continue;
-        drawSingleBottle(waterState.bottles[i], i === waterState.selectedIdx);
+        drawTallRoundBottle(waterState.bottles[i], i === waterState.selectedIdx);
       }
 
       if (waterState.anim && waterState.anim.phase === "pour") {
@@ -918,30 +1006,40 @@
         const dst = waterState.bottles[a.dstIdx];
         const pal = WATER_COLORS[a.colorKey];
 
-        const mouthX = src.x + Math.sin(src.tilt) * (src.h * 0.48);
-        const mouthY = src.y - Math.cos(src.tilt) * (src.h * 0.48);
-        const dstTopY = dst.homeY - dst.h * 0.30;
+        const mouthX = src.x + Math.sin(src.tilt) * (src.h * 0.46);
+        const mouthY = src.y - Math.cos(src.tilt) * (src.h * 0.46);
+        const dstTopY = dst.homeY - dst.h * 0.44;
 
         ctx.save();
         ctx.strokeStyle = pal.main;
-        ctx.lineWidth = 6.5;
+        ctx.lineWidth = 6;
         ctx.lineCap = "round";
         ctx.shadowColor = pal.light;
         ctx.shadowBlur = 12;
         ctx.beginPath();
         ctx.moveTo(mouthX, mouthY);
-        ctx.quadraticCurveTo(mouthX + a.dirSign * 10, (mouthY + dstTopY) * 0.5, dst.homeX, dstTopY);
+        ctx.quadraticCurveTo(mouthX + a.dirSign * 12, (mouthY + dstTopY) * 0.5, dst.homeX, dstTopY);
         ctx.stroke();
         ctx.restore();
       }
 
       if (waterState.anim) {
-        drawSingleBottle(waterState.bottles[waterState.anim.srcIdx], true);
+        drawTallRoundBottle(waterState.bottles[waterState.anim.srcIdx], true);
+      }
+
+      for (const sp of waterState.splashes) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sp.life);
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
       }
     }
 
     // =========================================================================
-    // 3. BUBBLE SHOOTER (Faster speed + bottom ball color selector!)
+    // 3. BUBBLE SHOOTER (Fast shot + bottom ball color selector + 1500 lvls)
     // =========================================================================
     const BUBBLE_PALETTE = [
       { key: "r", fill: "#ff3b5c", hi: "#ff9eb0", rim: "#9e1129" },
@@ -955,7 +1053,7 @@
       cols: 7,
       rows: 8,
       radius: 22,
-      boardTop: 88,
+      boardTop: 86,
       leftBound: 16,
       rightBound: 360,
       grid: [],
@@ -1008,7 +1106,7 @@
       bubblePickerEl.style.display = "flex";
       menuEl.style.display = "none";
       hudEl.style.display = "block";
-      hudLevelEl.textContent = `BUBBLE • LVL ${state.bubbleLvl}`;
+      hudLevelEl.textContent = `BUBBLE ${state.bubbleLvl}/${MAX_LEVEL}`;
       layoutBubble();
 
       bubbleState.proj = null;
@@ -1018,7 +1116,7 @@
       bubbleState.nextColor = randomBubbleColor();
       syncBubblePicker();
 
-      const filledRows = Math.min(4, 2 + Math.floor((state.bubbleLvl - 1) / 2));
+      const filledRows = Math.min(4, 2 + Math.floor((state.bubbleLvl - 1) / 3));
       bubbleState.grid = [];
       for (let r = 0; r < bubbleState.rows; r++) {
         const row = [];
@@ -1028,7 +1126,7 @@
         bubbleState.grid.push(row);
       }
 
-      setMsg("નીચેથી બોલનો રંગ પસંદ કરો, નિશાન સાચવો અને છોડો!");
+      setMsg("નીચેથી બોલનો રંગ પસંદ કરો, નિશાન સાચવો અને ઝડપથી શૂટ કરો!");
     }
 
     function updateAimFromPointer(px, py) {
@@ -1044,7 +1142,7 @@
 
     function fireBubble() {
       if (state.levelDone || bubbleState.proj) return;
-      const speed = 18.5; // Faster shot speed
+      const speed = 20.5;
       bubbleState.proj = {
         x: bubbleState.shooterX,
         y: bubbleState.shooterY,
@@ -1230,7 +1328,7 @@
         state.bubbleLvl = Math.min(MAX_LEVEL, state.bubbleLvl + 1);
         saveProgress();
         beep(980, 0.22, "sine");
-        setMsg("LEVEL COMPLETE! 🎉 બધા બબલ્સ સાફ થઈ ગયા!");
+        setMsg(`LEVEL COMPLETE! 🎉 (Level ${state.bubbleLvl}/${MAX_LEVEL})`);
         btnNextEl.style.display = "block";
       }
     }
@@ -1462,6 +1560,16 @@
     document.getElementById("btnHome").addEventListener("click", showMenu);
     document.getElementById("btnRestart").addEventListener("click", restartCurrent);
     document.getElementById("btnNext").addEventListener("click", restartCurrent);
+
+    document.getElementById("menuJump").addEventListener("click", () => {
+      state.arrowLvl = Math.min(MAX_LEVEL, state.arrowLvl + 50);
+      state.waterLvl = Math.min(MAX_LEVEL, state.waterLvl + 50);
+      state.bubbleLvl = Math.min(MAX_LEVEL, state.bubbleLvl + 50);
+      saveProgress();
+      syncUI();
+      beep(760, 0.1);
+    });
+
     document.getElementById("menuReset").addEventListener("click", () => {
       state.arrowLvl = 1;
       state.waterLvl = 1;

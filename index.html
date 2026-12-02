@@ -1,451 +1,304 @@
-<!DOCTYPE html>
-<html lang="gu">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>A&A GAME - ARROW PUZZLE</title>
-  <style>
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: #060919;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, sans-serif;
-      overflow: hidden;
-    }
+extends Node2D
 
-    #app {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-    }
+const MAX_LEVELS: int = 1500
+const SAVE_PATH: String = "user://aa_arrow_save.cfg"
 
-    .topbar {
-      height: 54px;
-      padding: 0 12px;
-      background: rgba(11, 16, 36, 0.95);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      z-index: 20;
-    }
-    .btn {
-      background: #1b254d;
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .btn:active { transform: scale(0.96); }
-    .btn-accent { background: linear-gradient(135deg, #2563eb, #7c3aed); border: none; }
-    .btn-green { background: linear-gradient(135deg, #059669, #10b981); border: none; }
+const DIRS: Array[Vector2i] = [
+	Vector2i(1, 0),
+	Vector2i(-1, 0),
+	Vector2i(0, 1),
+	Vector2i(0, -1),
+	Vector2i(1, 1),
+	Vector2i(-1, 1),
+	Vector2i(1, -1),
+	Vector2i(-1, -1)
+]
 
-    .stats {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .pill {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 5px 10px;
-      border-radius: 999px;
-      color: #fde047;
-    }
+const COLORS: Array[Color] = [
+	Color("#38bdf8"),
+	Color("#4ade80"),
+	Color("#f472b6"),
+	Color("#facc15"),
+	Color("#c084fc"),
+	Color("#fb7185"),
+	Color("#2dd4bf"),
+	Color("#fb923c")
+]
 
-    #stage {
-      flex: 1;
-      position: relative;
-      background: radial-gradient(circle at center, #0c1433 0%, #050816 100%);
-    }
-    canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      touch-action: none;
-    }
+var current_level: int = 1
+var cleared_since_ad: int = 0
+var sound_on: bool = true
 
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(3, 6, 18, 0.86);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 50;
-      padding: 20px;
-    }
-    .modal {
-      width: 100%;
-      max-width: 330px;
-      background: #111a3a;
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      border-radius: 18px;
-      padding: 22px;
-      text-align: center;
-    }
-    .modal h2 { margin: 0 0 8px; font-size: 22px; color: #fde047; }
-    .modal p { margin: 0 0 18px; font-size: 14px; color: #cbd5e1; }
-  </style>
-</head>
-<body>
-<div id="app">
-  <div class="topbar">
-    <button class="btn" id="btn-reset">RESET</button>
-    <div class="stats">
-      <span class="pill" id="hud-level">LVL 1 / 1500</span>
-      <span class="pill" id="hud-count">22</span>
-    </div>
-    <button class="btn" id="btn-sound">SOUND: ON</button>
-  </div>
+var grid_cols: int = 10
+var grid_rows: int = 15
+var cell_size: float = 44.0
+var grid_origin: Vector2 = Vector2.ZERO
 
-  <div id="stage">
-    <canvas id="canvas"></canvas>
-  </div>
-</div>
+var arrows: Array[Dictionary] = []
+var initial_level_arrows: Array[Dictionary] = []
 
-<!-- Level Clear -->
-<div class="overlay" id="win-modal">
-  <div class="modal">
-    <h2>LEVEL CLEAR</h2>
-    <p id="win-sub">LEVEL 1</p>
-    <button class="btn btn-green" id="btn-next" style="width:100%; padding:12px;">NEXT LEVEL</button>
-  </div>
-</div>
+var hud_level_label: Label
+var hud_arrows_label: Label
+var hud_sound_btn: Button
 
-<!-- AdMob Interstitial (Every 3 levels) -->
-<div class="overlay" id="ad-modal">
-  <div class="modal">
-    <h2>ADMOB AD</h2>
-    <p>3 LEVELS COMPLETED</p>
-    <button class="btn btn-accent" id="btn-close-ad" style="width:100%; padding:12px;">CONTINUE</button>
-  </div>
-</div>
+func _ready() -> void:
+	_load_state()
+	_setup_hud()
+	_compute_grid_layout()
+	_build_level(current_level)
 
-<script>
-(() => {
-  const MAX_LEVELS = 1500;
-  const STORAGE_KEY = "aa_arrow_only_v1";
+func _setup_hud() -> void:
+	var layer := CanvasLayer.new()
+	add_child(layer)
 
-  let state = loadState();
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { level: 1, soundOn: true, clearedSinceAd: 0 };
-      const p = JSON.parse(raw);
-      return {
-        level: Math.max(1, Math.min(MAX_LEVELS, p.level || 1)),
-        soundOn: p.soundOn !== undefined ? p.soundOn : true,
-        clearedSinceAd: p.clearedSinceAd || 0
-      };
-    } catch {
-      return { level: 1, soundOn: true, clearedSinceAd: 0 };
-    }
-  }
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-  }
+	var bar := HBoxContainer.new()
+	bar.position = Vector2(12, 12)
+	bar.add_theme_constant_override("separation", 10)
+	layer.add_child(bar)
 
-  /* Sound Engine */
-  let audioCtx = null;
-  function tone(freq, type = "sine", dur = 0.1, vol = 0.14) {
-    if (!state.soundOn) return;
-    try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === "suspended") audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + dur);
-    } catch {}
-  }
-  const sfx = {
-    slide: () => tone(520, "sine", 0.12, 0.15),
-    blocked: () => tone(170, "sawtooth", 0.11, 0.12),
-    click: () => tone(420, "triangle", 0.07, 0.12),
-    win: () => {
-      tone(523, "triangle", 0.12, 0.16);
-      setTimeout(() => tone(659, "triangle", 0.12, 0.16), 110);
-      setTimeout(() => tone(784, "triangle", 0.22, 0.16), 220);
-    }
-  };
+	var reset_btn := Button.new()
+	reset_btn.text = "RESET"
+	reset_btn.pressed.connect(_on_reset_pressed)
+	bar.add_child(reset_btn)
 
-  /* DOM & Canvas */
-  const stage = document.getElementById("stage");
-  const canvas = document.getElementById("canvas");
-  const ctx = canvas.getContext("2d");
-  const hudLevel = document.getElementById("hud-level");
-  const hudCount = document.getElementById("hud-count");
-  const btnSound = document.getElementById("btn-sound");
-  const btnReset = document.getElementById("btn-reset");
-  const winModal = document.getElementById("win-modal");
-  const adModal = document.getElementById("ad-modal");
+	hud_level_label = Label.new()
+	bar.add_child(hud_level_label)
 
-  function updateSoundUI() {
-    btnSound.textContent = state.soundOn ? "SOUND: ON" : "SOUND: OFF";
-  }
-  updateSoundUI();
+	hud_arrows_label = Label.new()
+	bar.add_child(hud_arrows_label)
 
-  btnSound.addEventListener("click", () => {
-    state.soundOn = !state.soundOn;
-    updateSoundUI();
-    saveState();
-    sfx.click();
-  });
+	hud_sound_btn = Button.new()
+	hud_sound_btn.pressed.connect(_on_sound_pressed)
+	bar.add_child(hud_sound_btn)
 
-  function resize() {
-    const rect = stage.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  window.addEventListener("resize", () => {
-    resize();
-    buildLevel(state.level);
-  });
+	_refresh_hud()
 
-  /* 8 Straight + Diagonal Directions */
-  const DIRS = [
-    { dx: 1, dy: 0, angle: 0, color: "#38bdf8" },
-    { dx: -1, dy: 0, angle: Math.PI, color: "#4ade80" },
-    { dx: 0, dy: 1, angle: Math.PI / 2, color: "#f472b6" },
-    { dx: 0, dy: -1, angle: -Math.PI / 2, color: "#facc15" },
-    { dx: 1, dy: 1, angle: Math.PI / 4, color: "#c084fc" },
-    { dx: -1, dy: 1, angle: (3 * Math.PI) / 4, color: "#fb7185" },
-    { dx: 1, dy: -1, angle: -Math.PI / 4, color: "#2dd4bf" },
-    { dx: -1, dy: -1, angle: (-3 * Math.PI) / 4, color: "#fb923c" }
-  ];
+func _refresh_hud() -> void:
+	if hud_level_label:
+		hud_level_label.text = "LVL %d/%d" % [current_level, MAX_LEVELS]
+	if hud_arrows_label:
+		hud_arrows_label.text = "ARROWS: %d" % arrows.size()
+	if hud_sound_btn:
+		hud_sound_btn.text = "SOUND: ON" if sound_on else "SOUND: OFF"
 
-  let arrows = [];
-  let initialSnapshot = [];
+func _on_reset_pressed() -> void:
+	_play_tone(420.0, 0.08)
+	arrows.clear()
+	for item in initial_level_arrows:
+		var copy := item.duplicate(true)
+		copy["pos"] = _cell_to_world(copy["cell"])
+		copy["exiting"] = false
+		copy["vel"] = Vector2.ZERO
+		copy["bump"] = 0.0
+		arrows.append(copy)
+	_refresh_hud()
 
-  function targetArrowCount(lvl) {
-    // Starts at 22 arrows on Level 1, increases by 2-4 arrows per level
-    const growth = Math.floor((lvl - 1) * 3);
-    return Math.min(22 + growth, 160);
-  }
+func _on_sound_pressed() -> void:
+	sound_on = not sound_on
+	_save_state()
+	_refresh_hud()
+	_play_tone(520.0, 0.08)
 
-  function buildLevel(lvl) {
-    arrows = [];
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    const total = targetArrowCount(lvl);
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_SIZE_CHANGED:
+		_compute_grid_layout()
+		_sync_arrow_positions()
 
-    // Reverse-construction guarantees every puzzle is 100% solvable!
-    // Each placed arrow is ensured to have a clear exit path relative to already-placed arrows.
-    const margin = 36;
-    const minDist = total > 60 ? 24 : total > 35 ? 28 : 34;
+func _compute_grid_layout() -> void:
+	var vp := get_viewport_rect().size
+	var usable_w := maxf(240.0, vp.x - 36.0)
+	var usable_h := maxf(340.0, vp.y - 120.0)
+	cell_size = clampf(minf(usable_w / float(grid_cols), usable_h / float(grid_rows)), 24.0, 52.0)
+	var total_w := cell_size * float(grid_cols)
+	var total_h := cell_size * float(grid_rows)
+	grid_origin = Vector2((vp.x - total_w) * 0.5, 66.0 + (usable_h - total_h) * 0.5)
 
-    let attempts = 0;
-    while (arrows.length < total && attempts < total * 120) {
-      attempts++;
-      const x = margin + Math.random() * Math.max(40, w - margin * 2);
-      const y = margin + Math.random() * Math.max(40, h - margin * 2);
+func _cell_to_world(c: Vector2i) -> Vector2:
+	return grid_origin + Vector2((float(c.x) + 0.5) * cell_size, (float(c.y) + 0.5) * cell_size)
 
-      if (arrows.some(a => Math.hypot(a.x - x, a.y - y) < minDist)) continue;
+func _sync_arrow_positions() -> void:
+	for a in arrows:
+		if not a["exiting"]:
+			a["pos"] = _cell_to_world(a["cell"])
 
-      // Pick a direction that can exit cleanly past existing arrows
-      const shuffledDirs = [...DIRS].sort(() => Math.random() - 0.5);
-      let chosenDir = null;
+func _target_count_for_level(lvl: int) -> int:
+	# Level 1 starts with 22 arrows; each next level adds 2 to 4 arrows deterministically per level
+	var count: int = 22
+	for l in range(2, lvl + 1):
+		var step_add: int = 2 + ((l * 37) % 3) # produces 2, 3, or 4
+		count += step_add
+	return mini(count, grid_cols * grid_rows - 4)
 
-      for (const d of shuffledDirs) {
-        if (canExitAgainstSet(x, y, d, arrows, w, h, minDist * 0.72)) {
-          chosenDir = d;
-          break;
-        }
-      }
+func _build_level(lvl: int) -> void:
+	seed(lvl * 9973 + 131)
+	arrows.clear()
+	initial_level_arrows.clear()
 
-      if (chosenDir) {
-        const len = total > 55 ? 26 : 34;
-        arrows.push({
-          id: arrows.length,
-          x,
-          y,
-          dir: chosenDir,
-          len,
-          exiting: false,
-          vx: 0,
-          vy: 0,
-          shake: 0
-        });
-      }
-    }
+	var target: int = _target_count_for_level(lvl)
+	var occupied: Dictionary = {}
 
-    initialSnapshot = arrows.map(a => ({ ...a }));
-    updateHud();
-  }
+	var attempts: int = 0
+	while arrows.size() < target and attempts < target * 200:
+		attempts += 1
+		var c := Vector2i(randi_range(0, grid_cols - 1), randi_range(0, grid_rows - 1))
+		if occupied.has(c):
+			continue
 
-  function canExitAgainstSet(x, y, dir, list, w, h, hitRadius) {
-    const step = 12;
-    const maxSteps = Math.ceil(Math.max(w, h) / step) + 6;
-    for (let s = 1; s <= maxSteps; s++) {
-      const px = x + dir.dx * step * s;
-      const py = y + dir.dy * step * s;
-      if (px < -30 || px > w + 30 || py < -30 || py > h + 30) return true;
-      for (const other of list) {
-        if (other.exiting) continue;
-        if (Math.hypot(other.x - px, other.y - py) < hitRadius) return false;
-      }
-    }
-    return true;
-  }
+		var shuffled_dirs := DIRS.duplicate()
+		shuffled_dirs.shuffle()
 
-  function updateHud() {
-    hudLevel.textContent = `LVL ${state.level} / ${MAX_LEVELS}`;
-    hudCount.textContent = `${arrows.length}`;
-  }
+		for d in shuffled_dirs:
+			if _is_path_clear_from(c, d, occupied):
+				var col: Color = COLORS[(lvl + arrows.size() * 3) % COLORS.size()]
+				var item := {
+					"cell": c,
+					"dir": d,
+					"color": col,
+					"pos": _cell_to_world(c),
+					"exiting": false,
+					"vel": Vector2.ZERO,
+					"bump": 0.0
+				}
+				arrows.append(item)
+				initial_level_arrows.append(item.duplicate(true))
+				occupied[c] = true
+				break
 
-  btnReset.addEventListener("click", () => {
-    sfx.click();
-    arrows = initialSnapshot.map(a => ({ ...a, exiting: false, vx: 0, vy: 0, shake: 0 }));
-    updateHud();
-  });
+	_refresh_hud()
 
-  function handleTap(px, py) {
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    let best = null;
-    let bestDist = 34;
+func _is_path_clear_from(start_cell: Vector2i, dir: Vector2i, occ: Dictionary) -> bool:
+	var cur := start_cell + dir
+	while cur.x >= 0 and cur.x < grid_cols and cur.y >= 0 and cur.y < grid_rows:
+		if occ.has(cur):
+			return false
+		cur += dir
+	return true
 
-    for (const a of arrows) {
-      if (a.exiting) continue;
-      const d = Math.hypot(a.x - px, a.y - py);
-      if (d < bestDist) {
-        bestDist = d;
-        best = a;
-      }
-    }
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		_handle_tap(event.position)
+	elif event is InputEventScreenTouch and event.pressed:
+		_handle_tap(event.position)
 
-    if (!best) return;
+func _handle_tap(tap_pos: Vector2) -> void:
+	var hit_idx: int = -1
+	var best_dist: float = cell_size * 0.75
 
-    const others = arrows.filter(o => o.id !== best.id && !o.exiting);
-    const hitRadius = arrows.length > 55 ? 18 : 22;
+	for i in range(arrows.size()):
+		if arrows[i]["exiting"]:
+			continue
+		var d: float = arrows[i]["pos"].distance_to(tap_pos)
+		if d < best_dist:
+			best_dist = d
+			hit_idx = i
 
-    if (canExitAgainstSet(best.x, best.y, best.dir, others, w, h, hitRadius)) {
-      sfx.slide();
-      best.exiting = true;
-      best.vx = best.dir.dx * 18;
-      best.vy = best.dir.dy * 18;
-    } else {
-      sfx.blocked();
-      best.shake = 1;
-    }
-  }
+	if hit_idx == -1:
+		return
 
-  canvas.addEventListener("pointerdown", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    handleTap(e.clientX - rect.left, e.clientY - rect.top);
-  });
+	var occ: Dictionary = {}
+	for i in range(arrows.size()):
+		if i != hit_idx and not arrows[i]["exiting"]:
+			occ[arrows[i]["cell"]] = true
 
-  function onLevelCleared() {
-    sfx.win();
-    state.clearedSinceAd += 1;
-    saveState();
-    document.getElementById("win-sub").textContent = `LEVEL ${state.level}`;
-    winModal.style.display = "flex";
-  }
+	var a: Dictionary = arrows[hit_idx]
+	if _is_path_clear_from(a["cell"], a["dir"], occ):
+		a["exiting"] = true
+		var dir_vec := Vector2(float(a["dir"].x), float(a["dir"].y)).normalized()
+		a["vel"] = dir_vec * 980.0
+		_play_tone(540.0, 0.11)
+	else:
+		a["bump"] = 1.0
+		_play_tone(180.0, 0.10)
 
-  document.getElementById("btn-next").addEventListener("click", () => {
-    sfx.click();
-    winModal.style.display = "none";
-    state.level = Math.min(MAX_LEVELS, state.level + 1);
-    saveState();
+func _process(delta: float) -> void:
+	var vp := get_viewport_rect().size
+	var changed: bool = false
 
-    if (state.clearedSinceAd >= 3) {
-      state.clearedSinceAd = 0;
-      saveState();
-      adModal.style.display = "flex";
-    } else {
-      buildLevel(state.level);
-    }
-  });
+	for i in range(arrows.size() - 1, -1, -1):
+		var a: Dictionary = arrows[i]
+		if a["exiting"]:
+			a["pos"] += a["vel"] * delta
+			if a["pos"].x < -80.0 or a["pos"].x > vp.x + 80.0 or a["pos"].y < -80.0 or a["pos"].y > vp.y + 80.0:
+				arrows.remove_at(i)
+				changed = true
+				continue
+		elif a["bump"] > 0.0:
+			a["bump"] = maxf(0.0, a["bump"] - delta * 7.0)
 
-  document.getElementById("btn-close-ad").addEventListener("click", () => {
-    sfx.click();
-    adModal.style.display = "none";
-    buildLevel(state.level);
-  });
+	if changed:
+		_refresh_hud()
+		if arrows.is_empty():
+			_on_level_cleared()
 
-  function loop() {
-    const w = stage.clientWidth;
-    const h = stage.clientHeight;
-    ctx.clearRect(0, 0, w, h);
+	queue_redraw()
 
-    let removed = false;
-    for (let i = arrows.length - 1; i >= 0; i--) {
-      const a = arrows[i];
-      if (a.exiting) {
-        a.x += a.vx;
-        a.y += a.vy;
-        if (a.x < -70 || a.x > w + 70 || a.y < -70 || a.y > h + 70) {
-          arrows.splice(i, 1);
-          removed = true;
-          continue;
-        }
-      }
-      if (a.shake > 0) {
-        a.shake = Math.max(0, a.shake - 0.12);
-      }
+func _on_level_cleared() -> void:
+	_play_tone(784.0, 0.20)
+	cleared_since_ad += 1
+	current_level = mini(MAX_LEVELS, current_level + 1)
+	_save_state()
 
-      const bump = a.shake > 0 ? Math.sin(a.shake * Math.PI * 3) * 5 : 0;
+	if cleared_since_ad >= 3:
+		cleared_since_ad = 0
+		_save_state()
+		_show_admob_interstitial()
+	else:
+		_build_level(current_level)
 
-      ctx.save();
-      ctx.translate(a.x + a.dir.dx * bump, a.y + a.dir.dy * bump);
-      ctx.rotate(a.dir.angle);
+func _show_admob_interstitial() -> void:
+	# Attach your Godot Android AdMob Interstitial call here, then call _build_level(current_level) on close
+	_build_level(current_level)
 
-      ctx.shadowColor = a.dir.color;
-      ctx.shadowBlur = 10;
-      ctx.strokeStyle = a.dir.color;
-      ctx.fillStyle = a.dir.color;
-      ctx.lineWidth = 5.5;
-      ctx.lineCap = "round";
+func _draw() -> void:
+	for a in arrows:
+		var dir_vec := Vector2(float(a["dir"].x), float(a["dir"].y)).normalized()
+		var bump_offset := dir_vec * sin(a["bump"] * PI * 2.0) * (cell_size * 0.18)
+		var center: Vector2 = a["pos"] + bump_offset
+		var col: Color = a["color"]
 
-      const half = a.len * 0.55;
-      ctx.beginPath();
-      ctx.moveTo(-half, 0);
-      ctx.lineTo(half, 0);
-      ctx.stroke();
+		var half_len: float = cell_size * 0.44
+		var head_len: float = cell_size * 0.25
+		var head_w: float = cell_size * 0.23
 
-      ctx.beginPath();
-      ctx.moveTo(half + 11, 0);
-      ctx.lineTo(half - 3, -9);
-      ctx.lineTo(half - 3, 9);
-      ctx.closePath();
-      ctx.fill();
+		var tail_pt := center - dir_vec * half_len
+		var tip_pt := center + dir_vec * (half_len + head_len * 0.5)
+		var base_pt := tip_pt - dir_vec * head_len
+		var perp := Vector2(-dir_vec.y, dir_vec.x) * head_w
 
-      ctx.restore();
-    }
+		draw_line(tail_pt, base_pt, col, maxf(3.0, cell_size * 0.12), true)
+		var tri := PackedVector2Array([tip_pt, base_pt + perp, base_pt - perp])
+		draw_colored_polygon(tri, col)
 
-    if (removed) {
-      updateHud();
-      if (arrows.length === 0) {
-        onLevelCleared();
-      }
-    }
+func _play_tone(freq: float, duration: float) -> void:
+	if not sound_on:
+		return
+	var player := AudioStreamPlayer.new()
+	var gen := AudioStreamGenerator.new()
+	gen.mix_rate = 22050.0
+	player.stream = gen
+	add_child(player)
+	player.play()
+	var playback := player.get_stream_playback() as AudioStreamGeneratorPlayback
+	if playback:
+		var samples := int(gen.mix_rate * duration)
+		for s in range(samples):
+			var t := float(s) / gen.mix_rate
+			var env := 1.0 - (float(s) / float(samples))
+			var val := sin(TAU * freq * t) * 0.2 * env
+			playback.push_frame(Vector2(val, val))
+	await get_tree().create_timer(duration + 0.05).timeout
+	player.queue_free()
 
-    requestAnimationFrame(loop);
-  }
+func _save_state() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("game", "level", current_level)
+	cfg.set_value("game", "cleared_since_ad", cleared_since_ad)
+	cfg.set_value("game", "sound_on", sound_on)
+	cfg.save(SAVE_PATH)
 
-  resize();
-  buildLevel(state.level);
-  requestAnimationFrame(loop);
-})();
-</script>
-</body>
-</html>
+func _load_state() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		current_level = clampi(int(cfg.get_value("game", "level", 1)), 1, MAX_LEVELS)
+		cleared_since_ad = int(cfg.get_value("game", "cleared_since_ad", 0))
+		sound_on = bool(cfg.get_value("game", "sound_on", true))

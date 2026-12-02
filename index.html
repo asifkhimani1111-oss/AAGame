@@ -80,7 +80,7 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: rgba(6, 9, 24, 0.55);
+      background: rgba(6, 9, 24, 0.52);
       pointer-events: none;
     }
     .menu-content {
@@ -100,7 +100,7 @@
       font-weight: 900;
       letter-spacing: 1px;
       color: #fde047;
-      text-shadow: 0 3px 14px rgba(0,0,0,0.8);
+      text-shadow: 0 3px 14px rgba(0,0,0,0.85);
     }
     .menu-sub {
       font-size: 12px;
@@ -295,7 +295,7 @@
 <script>
 (() => {
   const MAX_LEVELS = 1500;
-  const STORAGE_KEY = "aa_game_state_v1";
+  const STORAGE_KEY = "aa_game_state_v2";
 
   const defaultState = {
     soundOn: true,
@@ -355,8 +355,8 @@
   const sfx = {
     click: () => playTone(520, "triangle", 0.07, 0.12),
     move: () => playTone(340, "sine", 0.08, 0.12),
-    pour: () => playTone(260, "sawtooth", 0.22, 0.08),
-    pop: () => playTone(680, "sine", 0.09, 0.15),
+    pour: () => playTone(230, "triangle", 0.32, 0.11),
+    pop: () => playTone(720, "sine", 0.1, 0.16),
     win: () => {
       playTone(523, "triangle", 0.12, 0.15);
       setTimeout(() => playTone(659, "triangle", 0.12, 0.15), 110);
@@ -520,16 +520,8 @@
       } while (tries < 40 && arrows.some(a => Math.hypot(a.x - x, a.y - y) < 56));
 
       const dir = DIRS[(lvl + i * 3) % DIRS.length];
-      const len = 34 + ((lvl + i * 7) % 26);
-      arrows.push({
-        id: i,
-        x, y,
-        dir,
-        len,
-        exiting: false,
-        vx: 0,
-        vy: 0
-      });
+      const len = 36 + ((lvl + i * 7) % 28);
+      arrows.push({ id: i, x, y, dir, len, exiting: false, vx: 0, vy: 0 });
     }
   }
 
@@ -544,9 +536,7 @@
       if (px < -40 || px > w + 40 || py < -40 || py > h + 40) return true;
       for (const other of arrows) {
         if (other.id === target.id || other.exiting) continue;
-        if (Math.hypot(other.x - px, other.y - py) < 28) {
-          return false;
-        }
+        if (Math.hypot(other.x - px, other.y - py) < 28) return false;
       }
     }
     return true;
@@ -557,13 +547,12 @@
     for (let i = arrows.length - 1; i >= 0; i--) {
       const a = arrows[i];
       if (a.exiting) continue;
-      if (Math.hypot(a.x - px, a.y - py) <= 36) {
+      if (Math.hypot(a.x - px, a.y - py) <= 38) {
         if (isArrowPathClear(a)) {
           sfx.move();
           a.exiting = true;
-          const speed = 14;
-          a.vx = a.dir.dx * speed;
-          a.vy = a.dir.dy * speed;
+          a.vx = a.dir.dx * 15;
+          a.vy = a.dir.dy * 15;
           arrowAnim = a;
         } else {
           sfx.click();
@@ -601,16 +590,16 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      const half = a.len * 0.55;
+      const half = a.len * 0.58;
       ctx.beginPath();
       ctx.moveTo(-half, 0);
       ctx.lineTo(half, 0);
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(half + 12, 0);
-      ctx.lineTo(half - 4, -11);
-      ctx.lineTo(half - 4, 11);
+      ctx.moveTo(half + 13, 0);
+      ctx.lineTo(half - 4, -12);
+      ctx.lineTo(half - 4, 12);
       ctx.closePath();
       ctx.fill();
       ctx.restore();
@@ -618,7 +607,8 @@
   }
 
   /* =========================================================
-     2. WATER SORT BOTTLE (Open top, liquid pour & tilt)
+     2. WATER SORT BOTTLE (Lift in air, move to target bottle,
+        tilt, pour real liquid stream & wavy fluid surface)
      ========================================================= */
   const LIQUID_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7", "#06b6d4", "#f97316"];
   const BOTTLE_CAP = 4;
@@ -626,6 +616,7 @@
   let initialBottles = [];
   let selectedBottle = null;
   let pourAnim = null;
+  let waveTime = 0;
 
   function setupBottleLevel(lvl) {
     pourAnim = null;
@@ -669,14 +660,14 @@
     const h = gameScreen.clientHeight;
     const cols = Math.min(bottles.length, 4);
     const rows = Math.ceil(bottles.length / cols);
-    const bw = Math.min(62, (w - 48) / cols - 12);
-    const bh = Math.min(138, (h - 140) / rows - 22);
+    const bw = Math.min(64, (w - 48) / cols - 12);
+    const bh = Math.min(144, (h - 140) / rows - 24);
     const gapX = 18;
-    const gapY = 28;
+    const gapY = 30;
     const totalW = cols * bw + (cols - 1) * gapX;
     const totalH = rows * bh + (rows - 1) * gapY;
     const startX = (w - totalW) / 2;
-    const startY = Math.max(24, (h - 90 - totalH) / 2);
+    const startY = Math.max(28, (h - 90 - totalH) / 2);
 
     return bottles.map((_, idx) => {
       const r = Math.floor(idx / cols);
@@ -714,6 +705,10 @@
       else break;
     }
 
+    const fromCenterX = sRect.x + sRect.w * 0.5;
+    const toCenterX = dRect.x + dRect.w * 0.5;
+    const sideDir = toCenterX >= fromCenterX ? 1 : -1;
+
     sfx.pour();
     pourAnim = {
       fromIdx,
@@ -721,10 +716,12 @@
       color: topColor,
       count,
       progress: 0,
-      targetX: dRect.x + dRect.w * 0.5,
-      targetY: dRect.y - 16,
-      originX: sRect.x + sRect.w * 0.5,
-      originY: sRect.y + sRect.h * 0.4
+      sideDir,
+      hoverX: toCenterX - sideDir * (dRect.w * 0.85),
+      hoverY: dRect.y - dRect.h * 0.42,
+      pourTipX: toCenterX,
+      pourTipY: dRect.y - 6,
+      targetBottomY: dRect.y + dRect.h - 10
     };
   }
 
@@ -765,33 +762,91 @@
     selectedBottle = null;
   }
 
+  function drawWavyLiquid(x, y, w, h, color, isTop) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    const steps = 12;
+    for (let i = 0; i <= steps; i++) {
+      const px = x + (w * i) / steps;
+      const amp = isTop ? 2.4 : 0.8;
+      const py = y + Math.sin(waveTime * 6 + i * 0.9) * amp;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.closePath();
+    ctx.fill();
+  }
+
   function updateAndDrawBottle() {
     const w = gameScreen.clientWidth;
     const h = gameScreen.clientHeight;
     ctx.clearRect(0, 0, w, h);
+    waveTime += 0.04;
+
+    const rects = getBottleRects();
 
     if (pourAnim) {
-      pourAnim.progress += 0.04;
+      pourAnim.progress += 0.022;
       const p = pourAnim.progress;
       const src = bottles[pourAnim.fromIdx];
-      const dst = bottles[pourAnim.toIdx];
+      const sRect = rects[pourAnim.fromIdx];
+      const originX = sRect.x + sRect.w * 0.5;
+      const originY = sRect.y + sRect.h * 0.5;
 
-      const lift = Math.sin(Math.min(1, p * 1.2) * Math.PI);
-      src.ox = (pourAnim.targetX - 36 - pourAnim.originX) * lift;
-      src.oy = (pourAnim.targetY - pourAnim.originY) * lift;
-      src.tilt = (pourAnim.targetX >= pourAnim.originX ? 0.9 : -0.9) * lift;
+      // Phase 1 (0..0.35): lift up in air toward target bottle
+      // Phase 2 (0.35..0.75): tilt & pour liquid stream into target bottle
+      // Phase 3 (0.75..1.0): return smoothly to original place
+      let moveT = 0;
+      let tiltT = 0;
 
-      if (p >= 0.45 && p < 0.85) {
+      if (p < 0.35) {
+        moveT = p / 0.35;
+        tiltT = 0;
+      } else if (p < 0.75) {
+        moveT = 1;
+        tiltT = Math.sin(((p - 0.35) / 0.4) * Math.PI);
+      } else {
+        moveT = 1 - (p - 0.75) / 0.25;
+        tiltT = 0;
+      }
+
+      const arcLift = Math.sin(moveT * Math.PI) * 26;
+      src.ox = (pourAnim.hoverX - originX) * moveT;
+      src.oy = (pourAnim.hoverY - originY) * moveT - arcLift;
+      src.tilt = pourAnim.sideDir * 1.15 * tiltT;
+
+      // Draw pouring liquid stream inside target bottle
+      if (p >= 0.40 && p <= 0.72) {
+        const dst = bottles[pourAnim.toIdx];
+        const layerH = (rects[pourAnim.toIdx].h - 14) / BOTTLE_CAP;
+        const streamBottomY = pourAnim.targetBottomY - dst.layers.length * layerH;
+
+        ctx.save();
         ctx.strokeStyle = pourAnim.color;
         ctx.lineWidth = 5;
         ctx.lineCap = "round";
         ctx.beginPath();
-        ctx.moveTo(pourAnim.targetX - 18, pourAnim.targetY + 12);
-        ctx.lineTo(pourAnim.targetX, pourAnim.targetY + 55);
+        ctx.moveTo(pourAnim.pourTipX, pourAnim.pourTipY);
+        ctx.quadraticCurveTo(
+          pourAnim.pourTipX + pourAnim.sideDir * 6,
+          (pourAnim.pourTipY + streamBottomY) * 0.5,
+          pourAnim.pourTipX,
+          streamBottomY
+        );
         ctx.stroke();
+
+        // Splash ripple in target bottle
+        ctx.beginPath();
+        ctx.ellipse(pourAnim.pourTipX, streamBottomY, 8 + Math.sin(waveTime * 14) * 3, 2.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = pourAnim.color;
+        ctx.fill();
+        ctx.restore();
       }
 
       if (p >= 1) {
+        const dst = bottles[pourAnim.toIdx];
         for (let k = 0; k < pourAnim.count; k++) {
           const col = src.layers.pop();
           if (col && dst.layers.length < BOTTLE_CAP) dst.layers.push(col);
@@ -807,11 +862,10 @@
       }
     }
 
-    const rects = getBottleRects();
     for (const r of rects) {
       const b = bottles[r.idx];
       const isSel = selectedBottle === r.idx;
-      const liftY = isSel ? -12 : 0;
+      const liftY = isSel ? -16 : 0;
 
       ctx.save();
       ctx.translate(r.x + r.w / 2 + b.ox, r.y + r.h / 2 + b.oy + liftY);
@@ -821,15 +875,18 @@
       const hh = r.h / 2;
       const layerH = (r.h - 14) / BOTTLE_CAP;
 
-      // Liquid layers (open top)
+      // Liquid layers with wavy surface
       for (let i = 0; i < b.layers.length; i++) {
-        const ly = hh - 6 - (i + 1) * layerH;
-        ctx.fillStyle = b.layers[i];
-        ctx.fillRect(-hw + 4, ly, r.w - 8, layerH);
+        const ly = hh - 5 - (i + 1) * layerH;
+        const isTop = i === b.layers.length - 1;
+        drawWavyLiquid(-hw + 4, ly, r.w - 8, layerH + 1, b.layers[i], isTop);
       }
 
-      // Open-top glass outline (no top cap line)
-      ctx.strokeStyle = isSel ? "#fde047" : "rgba(226, 232, 240, 0.75)";
+      // Glass highlight & open-top bottle outline (no top cap)
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.fillRect(-hw + 5, -hh + 2, 7, r.h - 8);
+
+      ctx.strokeStyle = isSel ? "#fde047" : "rgba(226, 232, 240, 0.82)";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(-hw, -hh);
@@ -845,7 +902,8 @@
   }
 
   /* =========================================================
-     3. BUBBLE SHOOTER (Full aim line, color select, pop)
+     3. BUBBLE SHOOTER (3D glossy bubbles, pop ONLY when 3+
+        same-color bubbles connect; single bubble never pops)
      ========================================================= */
   const BUBBLE_COLORS = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#ec4899"];
   let bubbles = [];
@@ -877,16 +935,16 @@
     bubbles = [];
     particles = [];
     const w = gameScreen.clientWidth;
-    bubbleRadius = clamp(Math.floor(w / 22), 14, 22);
+    bubbleRadius = clamp(Math.floor(w / 22), 14, 21);
     const cols = Math.max(6, Math.floor((w - 24) / (bubbleRadius * 2)));
-    const rows = clamp(3 + Math.floor(lvl / 2), 3, 8);
+    const rows = clamp(3 + Math.floor(lvl / 2), 3, 7);
     const startX = (w - cols * bubbleRadius * 2) / 2 + bubbleRadius;
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         bubbles.push({
           x: startX + c * bubbleRadius * 2,
-          y: 28 + r * bubbleRadius * 1.9,
+          y: 28 + r * bubbleRadius * 1.92,
           color: BUBBLE_COLORS[(lvl + r + c) % BUBBLE_COLORS.length]
         });
       }
@@ -911,7 +969,6 @@
   }
 
   function spawnPopParticles(x, y, color) {
-    sfx.pop();
     for (let i = 0; i < 12; i++) {
       const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.3;
       const spd = 2 + Math.random() * 4;
@@ -923,6 +980,29 @@
         life: 1
       });
     }
+  }
+
+  function findConnectedSameColor(startIdx) {
+    const startBubble = bubbles[startIdx];
+    if (!startBubble) return [];
+    const targetColor = startBubble.color;
+    const visited = new Set([startIdx]);
+    const queue = [startIdx];
+    const neighborDist = bubbleRadius * 2.35;
+
+    while (queue.length > 0) {
+      const currIdx = queue.shift();
+      const curr = bubbles[currIdx];
+      for (let i = 0; i < bubbles.length; i++) {
+        if (visited.has(i)) continue;
+        if (bubbles[i].color !== targetColor) continue;
+        if (Math.hypot(bubbles[i].x - curr.x, bubbles[i].y - curr.y) <= neighborDist) {
+          visited.add(i);
+          queue.push(i);
+        }
+      }
+    }
+    return Array.from(visited);
   }
 
   function updateAimFromPointer(px, py) {
@@ -939,7 +1019,7 @@
   function shootBubble() {
     if (!activeBubble || activeBubble.moving) return;
     sfx.move();
-    const speed = 11;
+    const speed = 11.5;
     activeBubble.vx = Math.cos(aimAngle) * speed;
     activeBubble.vy = Math.sin(aimAngle) * speed;
     activeBubble.moving = true;
@@ -947,28 +1027,23 @@
 
   function resolveBubbleHit() {
     if (!activeBubble) return;
-    const hitDist = bubbleRadius * 1.9;
-    let matched = false;
+    bubbles.push({
+      x: activeBubble.x,
+      y: activeBubble.y,
+      color: activeBubble.color
+    });
+    const attachedIdx = bubbles.length - 1;
+    const cluster = findConnectedSameColor(attachedIdx);
 
-    for (let i = bubbles.length - 1; i >= 0; i--) {
-      const b = bubbles[i];
-      if (Math.hypot(b.x - activeBubble.x, b.y - activeBubble.y) <= hitDist) {
-        if (b.color === activeBubble.color) {
-          spawnPopParticles(b.x, b.y, b.color);
-          bubbles.splice(i, 1);
-          matched = true;
-        }
+    // Pop ONLY when 3 or more connected bubbles share the same color
+    if (cluster.length >= 3) {
+      sfx.pop();
+      cluster.sort((a, b) => b - a);
+      for (const idx of cluster) {
+        const b = bubbles[idx];
+        spawnPopParticles(b.x, b.y, b.color);
+        bubbles.splice(idx, 1);
       }
-    }
-
-    if (!matched) {
-      bubbles.push({
-        x: activeBubble.x,
-        y: activeBubble.y,
-        color: activeBubble.color
-      });
-    } else {
-      spawnPopParticles(activeBubble.x, activeBubble.y, activeBubble.color);
     }
 
     if (bubbles.length === 0) {
@@ -977,6 +1052,35 @@
       return;
     }
     spawnShooterBubble();
+  }
+
+  function drawGlossyBubble(x, y, r, color, isShooter) {
+    const grad = ctx.createRadialGradient(
+      x - r * 0.35,
+      y - r * 0.35,
+      r * 0.12,
+      x,
+      y,
+      r
+    );
+    grad.addColorStop(0, "#ffffff");
+    grad.addColorStop(0.25, color);
+    grad.addColorStop(1, "#090d1f");
+
+    ctx.beginPath();
+    ctx.arc(x, y, r - 0.5, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.lineWidth = isShooter ? 2.5 : 1.5;
+    ctx.strokeStyle = isShooter ? "#ffffff" : "rgba(255,255,255,0.35)";
+    ctx.stroke();
+
+    // Small specular highlight spot
+    ctx.beginPath();
+    ctx.arc(x - r * 0.32, y - r * 0.32, r * 0.18, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.fill();
   }
 
   function updateAndDrawBubble() {
@@ -1020,13 +1124,7 @@
 
     // Draw board bubbles
     for (const b of bubbles) {
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, bubbleRadius - 1, 0, Math.PI * 2);
-      ctx.fillStyle = b.color;
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "rgba(255,255,255,0.25)";
-      ctx.stroke();
+      drawGlossyBubble(b.x, b.y, bubbleRadius, b.color, false);
     }
 
     // Move active bubble
@@ -1054,13 +1152,7 @@
       }
 
       if (activeBubble) {
-        ctx.beginPath();
-        ctx.arc(activeBubble.x, activeBubble.y, bubbleRadius, 0, Math.PI * 2);
-        ctx.fillStyle = activeBubble.color;
-        ctx.fill();
-        ctx.lineWidth = 2.5;
-        ctx.strokeStyle = "#ffffff";
-        ctx.stroke();
+        drawGlossyBubble(activeBubble.x, activeBubble.y, bubbleRadius, activeBubble.color, true);
       }
     }
 

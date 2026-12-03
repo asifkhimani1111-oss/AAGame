@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AA Game - 1500 Levels</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #070b14; font-family: system-ui, -apple-system, sans-serif;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .hud {
+      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .hud-card {
+      pointer-events: auto; align-self: flex-start;
+      background: rgba(20, 28, 48, 0.92); border: 2px solid rgba(72, 158, 250, 0.9);
+      border-radius: 14px; padding: 8px 14px; color: #fff5b8; font-weight: 700; font-size: 16px;
+    }
+    .btn-row { pointer-events: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 2px solid rgba(255,255,255,0.45); border-radius: 11px;
+      padding: 9px 13px; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-restart { background: #2473eb; }
+    .btn-next { background: #1cad57; display: none; }
+    .btn-levels { background: #7338d1; }
+    .btn-lv1 { background: #d65c24; }
+
+    .banner {
+      margin-top: 2px; color: #ffd940; font-weight: 800; font-size: 15px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.85); display: none;
+    }
+    .stars-big {
+      color: #ffd114; font-size: 42px; font-weight: 900;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.8); display: none;
+    }
+
+    /* Logo Overlay */
+    #logoScreen {
+      position: fixed; inset: 0; z-index: 20;
+      background: #080f1f; display: flex; align-items: center; justify-content: center;
+    }
+    .logo-box {
+      width: 320px; background: #121c33; border: 2px solid #3c78d8;
+      border-radius: 18px; padding: 22px; text-align: center; color: #fff;
+    }
+    .logo-badge {
+      width: 150px; height: 150px; margin: 0 auto 14px; border-radius: 28px;
+      background: linear-gradient(135deg, #ff5e3a, #2979ff);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 54px; font-weight: 900; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+    .logo-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
+    .logo-sub { font-size: 13px; color: #b8c7e0; margin-bottom: 18px; }
+    .btn-play-main {
+      width: 100%; padding: 14px; font-size: 19px; background: #1cad57; border-radius: 12px;
+    }
+
+    /* Level Select Modal */
+    #levelModal {
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(5, 10, 20, 0.96); display: none; flex-direction: column; padding: 16px;
+    }
+    .modal-card {
+      flex: 1; display: flex; flex-direction: column; gap: 10px;
+      background: #141e36; border: 2px solid #529cff; border-radius: 16px; padding: 14px; color: #fff;
+    }
+    .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .modal-title { font-size: 18px; font-weight: 800; color: #fff0a5; }
+    .btn-close { background: #cc333b; padding: 8px 12px; }
+    .page-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .btn-page { background: #2e5cad; padding: 8px 12px; }
+    .page-info { font-size: 14px; font-weight: 700; color: #d6e4ff; }
+    .lvl-grid {
+      flex: 1; overflow-y: auto; touch-action: pan-y;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-right: 2px;
+    }
+    .lvl-btn {
+      padding: 10px 6px; border-radius: 10px; font-size: 13px; line-height: 1.25;
+      background: #2e3857; border: 2px solid #7387b8;
+    }
+    .lvl-curr { background: #248f4d; border-color: #bfffd1; }
+    .lvl-3star { background: #b88514; border-color: #ffe059; }
+    .lvl-some-star { background: #2961bd; border-color: #a6d6ff; }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="hud" id="hud">
+    <div class="hud-card" id="infoLabel">Lv.1/1500 | બાકી: 0 | Score: 0</div>
+    <div class="btn-row">
+      <button class="btn-restart" id="restartBtn">↻ Restart</button>
+      <button class="btn-next" id="nextBtn">▶ Next</button>
+      <button class="btn-levels" id="levelsBtn">☰ Levels</button>
+      <button class="btn-lv1" id="lv1Btn">Lv.1</button>
+    </div>
+    <div class="banner" id="statusBanner"></div>
+    <div class="stars-big" id="starsBig"></div>
+  </div>
+
+  <div id="logoScreen">
+    <div class="logo-box">
+      <div class="logo-badge">AA</div>
+      <div class="logo-title">AA PUZZLE</div>
+      <div class="logo-sub">1500 Levels • Test Build</div>
+      <button class="btn-play-main" id="logoPlayBtn">PLAY (Lv.1)</button>
+    </div>
+  </div>
+
+  <div id="levelModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div class="modal-title">Select Level (1–1500)</div>
+        <button class="btn-close" id="closeModalBtn">✕ Close</button>
+      </div>
+      <div class="page-bar">
+        <button class="btn-page" id="prevPageBtn">◀ Prev</button>
+        <div class="page-info" id="pageInfo">Levels 1 – 24</div>
+        <button class="btn-page" id="nextPageBtn">Next ▶</button>
+      </div>
+      <div class="lvl-grid" id="lvlGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    const GRID_COLS = 14;
+    const GRID_ROWS = 24;
+    const CELL_SIZE = 48;
+    const MAX_LEVELS = 1500;
+    const LEVELS_PER_PAGE = 24;
+    const STORAGE_KEY = "aa_game_web_save_v1";
+
+    const THEMES = [
+      { bg: "#f2f7fc", dot: "#b8c4d9", line: "#1a75f2" },
+      { bg: "#171c2e", dot: "#405275", line: "#1fdba8" },
+      { bg: "#fcf2de", dot: "#ccb08a", line: "#eb5238" },
+      { bg: "#211738", dot: "#59428a", line: "#fab329" },
+      { bg: "#e8f7ef", dot: "#8fc7ab", line: "#1f9e5c" },
+      { bg: "#faeBF2", dot: "#cc99b3", line: "#c73394" }
+    ];
+
+    const DIRS = [
+      { x: 1, y: 0 },
+      { x: -1, y: 0 },
+      { x: 0, y: 1 },
+      { x: 0, y: -1 }
+    ];
+
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const infoLabel = document.getElementById("infoLabel");
+    const restartBtn = document.getElementById("restartBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const levelsBtn = document.getElementById("levelsBtn");
+    const lv1Btn = document.getElementById("lv1Btn");
+    const statusBanner = document.getElementById("statusBanner");
+    const starsBig = document.getElementById("starsBig");
+
+    const logoScreen = document.getElementById("logoScreen");
+    const logoPlayBtn = document.getElementById("logoPlayBtn");
+
+    const levelModal = document.getElementById("levelModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const prevPageBtn = document.getElementById("prevPageBtn");
+    const nextPageBtn = document.getElementById("nextPageBtn");
+    const pageInfo = document.getElementById("pageInfo");
+    const lvlGrid = document.getElementById("lvlGrid");
+
+    let currentLvl = 1;
+    let totalScore = 0;
+    let levelStars = {}; // "1" -> 0..3
+    let themeIdx = 0;
+    let patternMode = 0;
+    let arrows = [];
+    let occupied = {};
+    let movesUsed = 0;
+    let levelDone = false;
+    let earnedStarsShown = 0;
+    let lvlSelectPage = 0;
+
+    let camPos = { x: GRID_COLS * CELL_SIZE * 0.5, y: GRID_ROWS * CELL_SIZE * 0.5 };
+    let camZoom = 0.85;
+    let isDragging = false;
+    let dragMoved = false;
+    let lastPos = { x: 0, y: 0 };
+    let audioCtx = null;
+
+    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const d = JSON.parse(raw);
+          currentLvl = clamp(parseInt(d.currentLvl || 1, 10), 1, MAX_LEVELS);
+          totalScore = Math.max(0, parseInt(d.totalScore || 0, 10));
+          levelStars = (d.levelStars && typeof d.levelStars === "object") ? d.levelStars : {};
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentLvl, totalScore, levelStars
+        }));
+      } catch (e) {}
+    }
+
+    function getStar(lv) {
+      return clamp(parseInt(levelStars[String(lv)] || 0, 10), 0, 3);
+    }
+
+    function setStar(lv, st) {
+      levelStars[String(lv)] = clamp(st, 0, 3);
+    }
+
+    function playBumpFeedback() {
+      try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+        if (audioCtx) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(75, audioCtx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.19);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.2);
+        }
+      } catch (e) {}
+    }
+
+    function syncLevelSettings() {
+      currentLvl = clamp(currentLvl, 1, MAX_LEVELS);
+      themeIdx = Math.floor((currentLvl - 1) / 4) % THEMES.length;
+      patternMode = Math.floor((currentLvl - 1) / 2) % 6;
+      logoPlayBtn.textContent = "PLAY (Lv." + currentLvl + ")";
+      saveProgress();
+    }
+
+    function keyOf(x, y) { return x + "," + y; }
+    function isOccupied(x, y) { return Object.prototype.hasOwnProperty.call(occupied, keyOf(x, y)); }
+
+    function canArrowEscape(a) {
+      const head = a.cells[a.cells.length - 1];
+      let px = head.x + a.dir.x;
+      let py = head.y + a.dir.y;
+      while (px >= 0 && px < GRID_COLS && py >= 0 && py < GRID_ROWS) {
+        if (isOccupied(px, py)) return false;
+        px += a.dir.x;
+        py += a.dir.y;
+      }
+      return true;
+    }
+
+    function generateLevel(lvlNum) {
+      arrows = [];
+      occupied = {};
+      movesUsed = 0;
+      levelDone = false;
+      earnedStarsShown = 0;
+      nextBtn.style.display = "none";
+      statusBanner.style.display = "none";
+      starsBig.style.display = "none";
+
+      const targetCount = Math.min(26 + Math.floor(lvlNum * 0.12), 65);
+      let seed = (lvlNum * 104729 + (Date.now() % 9973)) >>> 0;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        return seed / 4294967296;
+      }
+      function randInt(min, max) {
+        return Math.floor(rand() * (max - min + 1)) + min;
+      }
+
+      let attempts = 0;
+      const maxAttempts = targetCount * 350;
+
+      while (arrows.length < targetCount && attempts < maxAttempts) {
+        attempts++;
+        let minLen = 4, maxLen = 8, turnChance = 0.65;
+        if (patternMode === 0) { minLen = 4; maxLen = 7; turnChance = 0.65; }
+        else if (patternMode === 1) { minLen = 4; maxLen = 8; turnChance = 0.78; }
+        else if (patternMode === 2) { minLen = 6; maxLen = 10; turnChance = 0.55; }
+        else if (patternMode === 3) { minLen = 5; maxLen = 9; turnChance = 0.82; }
+        else if (patternMode === 4) { minLen = 4; maxLen = 7; turnChance = 0.60; }
+        else { minLen = 5; maxLen = 9; turnChance = 0.75; }
+
+        const length = randInt(minLen, maxLen);
+        const dir = DIRS[randInt(0, DIRS.length - 1)];
+        const start = { x: randInt(1, GRID_COLS - 2), y: randInt(3, GRID_ROWS - 2) };
+
+        const cells = [start];
+        let curr = { x: start.x, y: start.y };
+        let currDir = { x: dir.x, y: dir.y };
+        let ok = true;
+        const spiralSign = rand() < 0.5 ? 1 : -1;
+
+        for (let step = 1; step < length; step++) {
+          let stepDir = { x: currDir.x, y: currDir.y };
+          let shouldTurn = false;
+          if (patternMode === 3 && step % 2 === 0) {
+            shouldTurn = true;
+            stepDir = { x: -currDir.y * spiralSign, y: currDir.x * spiralSign };
+          } else if ((step === 2 || step === 4) && rand() < turnChance) {
+            shouldTurn = true;
+            let perp = { x: -currDir.y, y: currDir.x };
+            if (rand() < 0.5) perp = { x: -perp.x, y: -perp.y };
+            stepDir = perp;
+          }
+
+          curr = { x: curr.x + stepDir.x, y: curr.y + stepDir.y };
+          if (curr.x < 0 || curr.x >= GRID_COLS || curr.y < 3 || curr.y >= GRID_ROWS) { ok = false; break; }
+          if (isOccupied(curr.x, curr.y)) { ok = false; break; }
+          cells.push(curr);
+          if (shouldTurn) currDir = stepDir;
+        }
+        if (!ok) continue;
+
+        const head = cells[cells.length - 1];
+        let cx = head.x + dir.x;
+        let cy = head.y + dir.y;
+        let pathClear = true;
+        while (cx >= 0 && cx < GRID_COLS && cy >= 0 && cy < GRID_ROWS) {
+          if (isOccupied(cx, cy)) { pathClear = false; break; }
+          cx += dir.x;
+          cy += dir.y;
+        }
+        if (!pathClear) continue;
+
+        const id = arrows.length;
+        for (const c of cells) occupied[keyOf(c.x, c.y)] = id;
+
+        const baseHue = ((id % 9) * 40 + lvlNum * 17) % 360;
+        const col = `hsl(${baseHue}, 82%, 56%)`;
+        arrows.push({
+          id, cells, dir: { x: dir.x, y: dir.y }, color: col,
+          active: true, bump: 0
+        });
+      }
+
+      let freeCount = arrows.filter(canArrowEscape).length;
+      if (freeCount < 4 && arrows.length > 0) {
+        for (const a of arrows) {
+          if (freeCount >= 5) break;
+          if (!canArrowEscape(a)) {
+            const head = a.cells[a.cells.length - 1];
+            for (const d of DIRS) {
+              let px = head.x + d.x, py = head.y + d.y, clear = true;
+              while (px >= 0 && px < GRID_COLS && py >= 0 && py < GRID_ROWS) {
+                if (isOccupied(px, py)) { clear = false; break; }
+                px += d.x; py += d.y;
+              }
+              if (clear) { a.dir = { x: d.x, y: d.y }; freeCount++; break; }
+            }
+          }
+        }
+      }
+      updateHud();
+    }
+
+    function updateHud() {
+      const left = arrows.filter(a => a.active).length;
+      infoLabel.textContent = `Lv.${currentLvl}/${MAX_LEVELS} | બાકી: ${left} | Score: ${totalScore}`;
+    }
+
+    function onLevelComplete() {
+      if (arrows.some(a => a.active)) return;
+      levelDone = true;
+      const completed = currentLvl;
+
+      let stars = 3;
+      if (movesUsed > arrows.length + 8) stars = 2;
+      if (movesUsed > arrows.length + 18) stars = 1;
+      earnedStarsShown = stars;
+
+      if (stars > getStar(completed)) setStar(completed, stars);
+
+      let pts = stars * 100;
+      const notes = [];
+      if (completed % 4 === 0) { pts += 500; notes.push("Surprise +500 Score!"); }
+      if (completed % 5 === 0) { notes.push("Ad Checkpoint (Lv." + completed + ")"); }
+
+      totalScore += pts;
+      if (currentLvl < MAX_LEVELS) currentLvl = currentLvl + 1;
+      saveProgress();
+      updateHud();
+
+      nextBtn.style.display = "inline-block";
+      if (notes.length > 0) {
+        statusBanner.textContent = notes.join(" | ");
+        statusBanner.style.display = "block";
+      }
+      starsBig.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+      starsBig.style.display = "block";
+    }
+
+    function tryTap(clientX, clientY) {
+      if (levelDone) return;
+      const rect = canvas.getBoundingClientRect();
+      const sx = clientX - rect.left;
+      const sy = clientY - rect.top;
+      const wx = (sx - rect.width * 0.5) / camZoom + camPos.x;
+      const wy = (sy - rect.height * 0.5) / camZoom + camPos.y;
+      const gx = Math.floor(wx / CELL_SIZE);
+      const gy = Math.floor(wy / CELL_SIZE);
+
+      if (!isOccupied(gx, gy)) return;
+      const a = arrows[occupied[keyOf(gx, gy)]];
+      if (!a || !a.active) return;
+
+      if (canArrowEscape(a)) {
+        a.active = false;
+        for (const c of a.cells) delete occupied[keyOf(c.x, c.y)];
+        movesUsed++;
+        updateHud();
+        onLevelComplete();
+      } else {
+        a.bump = 1.0;
+        movesUsed++;
+        updateHud();
+        playBumpFeedback();
+      }
+    }
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    let lastTime = performance.now();
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      for (const a of arrows) {
+        if (a.bump > 0) a.bump = Math.max(0, a.bump - dt * 3.5);
+      }
+
+      const th = THEMES[themeIdx];
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.fillStyle = th.bg;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.save();
+      ctx.translate(w * 0.5, h * 0.5);
+      ctx.scale(camZoom, camZoom);
+      ctx.translate(-camPos.x, -camPos.y);
+
+      ctx.fillStyle = th.dot;
+      for (let x = 0; x < GRID_COLS; x++) {
+        for (let y = 0; y < GRID_ROWS; y++) {
+          ctx.beginPath();
+          ctx.arc((x + 0.5) * CELL_SIZE, (y + 0.5) * CELL_SIZE, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (const a of arrows) {
+        if (!a.active) continue;
+        const slideT = Math.sin(a.bump * Math.PI);
+        const ox = a.dir.x * CELL_SIZE * 0.36 * slideT;
+        const oy = a.dir.y * CELL_SIZE * 0.36 * slideT;
+
+        ctx.strokeStyle = a.color;
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (let i = 0; i < a.cells.length; i++) {
+          const px = (a.cells[i].x + 0.5) * CELL_SIZE + ox;
+          const py = (a.cells[i].y + 0.5) * CELL_SIZE + oy;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        const head = a.cells[a.cells.length - 1];
+        const cx = (head.x + 0.5) * CELL_SIZE + ox;
+        const cy = (head.y + 0.5) * CELL_SIZE + oy;
+        const dx = a.dir.x, dy = a.dir.y;
+        const px = -dy, py = dx;
+        const tipX = cx + dx * CELL_SIZE * 0.44;
+        const tipY = cy + dy * CELL_SIZE * 0.44;
+        const leftX = cx - dx * CELL_SIZE * 0.20 + px * CELL_SIZE * 0.22;
+        const leftY = cy - dy * CELL_SIZE * 0.20 + py * CELL_SIZE * 0.22;
+        const rightX = cx - dx * CELL_SIZE * 0.20 - px * CELL_SIZE * 0.22;
+        const rightY = cy - dy * CELL_SIZE * 0.20 - py * CELL_SIZE * 0.22;
+
+        ctx.fillStyle = a.color;
+        ctx.beginPath();
+        ctx.moveTo(tipX, tipY);
+        ctx.lineTo(leftX, leftY);
+        ctx.lineTo(rightX, rightY);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(loop);
+    }
+
+    function maxPage() { return Math.max(0, Math.floor((MAX_LEVELS - 1) / LEVELS_PER_PAGE)); }
+    function rebuildGrid() {
+      lvlGrid.innerHTML = "";
+      const start = lvlSelectPage * LEVELS_PER_PAGE + 1;
+      const end = Math.min(MAX_LEVELS, start + LEVELS_PER_PAGE - 1);
+      pageInfo.textContent = `Levels ${start} – ${end}`;
+      for (let lv = start; lv <= end; lv++) {
+        const st = getStar(lv);
+        const btn = document.createElement("button");
+        btn.className = "lvl-btn " + (lv === currentLvl ? "lvl-curr" : (st >= 3 ? "lvl-3star" : (st > 0 ? "lvl-some-star" : "")));
+        btn.textContent = `Lv.${lv}\n` + "★".repeat(st) + "☆".repeat(3 - st);
+        btn.onclick = () => {
+          currentLvl = lv;
+          levelModal.style.display = "none";
+          restartLevel();
+        };
+        lvlGrid.appendChild(btn);
+      }
+    }
+
+    function restartLevel() {
+      camPos = { x: GRID_COLS * CELL_SIZE * 0.5, y: GRID_ROWS * CELL_SIZE * 0.5 };
+      syncLevelSettings();
+      generateLevel(currentLvl);
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (logoScreen.style.display !== "none" || levelModal.style.display === "flex") return;
+      isDragging = true; dragMoved = false;
+      lastPos = { x: e.clientX, y: e.clientY };
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = (e.clientX - lastPos.x) / camZoom;
+      const dy = (e.clientY - lastPos.y) / camZoom;
+      if (Math.hypot(dx, dy) > 4) dragMoved = true;
+      lastPos = { x: e.clientX, y: e.clientY };
+      camPos.x = clamp(camPos.x - dx, 0, GRID_COLS * CELL_SIZE);
+      camPos.y = clamp(camPos.y - dy, 0, GRID_ROWS * CELL_SIZE);
+    });
+    window.addEventListener("pointerup", (e) => {
+      if (!isDragging) return;
+      if (!dragMoved) tryTap(e.clientX, e.clientY);
+      isDragging = false;
+    });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      camZoom = clamp(camZoom * (e.deltaY < 0 ? 1.1 : 0.9), 0.45, 2.4);
+    }, { passive: false });
+
+    logoPlayBtn.onclick = () => { logoScreen.style.display = "none"; };
+    restartBtn.onclick = restartLevel;
+    nextBtn.onclick = () => { currentLvl = (currentLvl % MAX_LEVELS) + 1; restartLevel(); };
+    lv1Btn.onclick = () => { currentLvl = 1; restartLevel(); };
+    levelsBtn.onclick = () => {
+      lvlSelectPage = clamp(Math.floor((currentLvl - 1) / LEVELS_PER_PAGE), 0, maxPage());
+      rebuildGrid();
+      levelModal.style.display = "flex";
+    };
+    closeModalBtn.onclick = () => { levelModal.style.display = "none"; };
+    prevPageBtn.onclick = () => { lvlSelectPage = Math.max(0, lvlSelectPage - 1); rebuildGrid(); };
+    nextPageBtn.onclick = () => { lvlSelectPage = Math.min(maxPage(), lvlSelectPage + 1); rebuildGrid(); };
+
+    window.addEventListener("resize", resize);
+    resize();
+    loadProgress();
+    restartLevel();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

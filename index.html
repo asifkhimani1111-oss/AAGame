@@ -3,589 +3,719 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AA Game - 1500 Levels</title>
+  <title>A&A Tiger Royal Garage — Free Play</title>
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #070b14; font-family: system-ui, -apple-system, sans-serif;
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
     }
-    canvas { display: block; width: 100%; height: 100%; }
-
-    .hud {
-      position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
-      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    body {
+      background: #0d1628;
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      overflow: hidden;
+      width: 100vw;
+      height: 100vh;
     }
-    .hud-card {
-      pointer-events: auto; align-self: flex-start;
-      background: rgba(20, 28, 48, 0.92); border: 2px solid rgba(72, 158, 250, 0.9);
-      border-radius: 14px; padding: 8px 14px; color: #fff5b8; font-weight: 700; font-size: 16px;
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
-    .btn-row { pointer-events: auto; display: flex; flex-wrap: wrap; gap: 8px; }
-    button {
-      border: 2px solid rgba(255,255,255,0.45); border-radius: 11px;
-      padding: 9px 13px; color: #fff; font-weight: 700; font-size: 15px; cursor: pointer;
+    /* Top HUD */
+    #hudTop {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
     }
-    button:active { transform: scale(0.97); }
-    .btn-restart { background: #2473eb; }
-    .btn-next { background: #1cad57; display: none; }
-    .btn-levels { background: #7338d1; }
-    .btn-lv1 { background: #d65c24; }
-
-    .banner {
-      margin-top: 2px; color: #ffd940; font-weight: 800; font-size: 15px;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.85); display: none;
+    .pill {
+      background: rgba(16, 26, 48, 0.88);
+      color: #ffe58b;
+      border: 2px solid #d49b1a;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
     }
-    .stars-big {
-      color: #ffd114; font-size: 42px; font-weight: 900;
-      text-shadow: 0 3px 10px rgba(0,0,0,0.8); display: none;
+    #statusBanner {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 253, 247, 0.94);
+      color: #101a30;
+      border: 2px solid #d49b1a;
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 10;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
     }
-
-    /* Logo Overlay */
-    #logoScreen {
-      position: fixed; inset: 0; z-index: 20;
-      background: #080f1f; display: flex; align-items: center; justify-content: center;
+    /* Bottom Controls */
+    #phoneBtn {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #f5b92a, #c88711);
+      color: #101a30;
+      border: 3px solid #fff3c4;
+      border-radius: 20px;
+      padding: 14px 28px;
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      z-index: 20;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35);
     }
-    .logo-box {
-      width: 320px; background: #121c33; border: 2px solid #3c78d8;
-      border-radius: 18px; padding: 22px; text-align: center; color: #fff;
+    #phoneBtn:active {
+      transform: translateX(-50%) scale(0.95);
     }
-    .logo-badge {
-      width: 150px; height: 150px; margin: 0 auto 14px; border-radius: 28px;
-      background: linear-gradient(135deg, #ff5e3a, #2979ff);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 54px; font-weight: 900; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    /* Virtual Phone Modal */
+    #phoneModal {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(320px, 90vw);
+      background: #fffdf7;
+      border: 4px solid #d49b1a;
+      border-radius: 26px;
+      padding: 16px;
+      z-index: 30;
+      display: none;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.5);
     }
-    .logo-title { font-size: 26px; font-weight: 900; margin-bottom: 6px; }
-    .logo-sub { font-size: 13px; color: #b8c7e0; margin-bottom: 18px; }
-    .btn-play-main {
-      width: 100%; padding: 14px; font-size: 19px; background: #1cad57; border-radius: 12px;
+    .phone-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f0e2c0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
     }
-
-    /* Level Select Modal */
-    #levelModal {
-      position: fixed; inset: 0; z-index: 30;
-      background: rgba(5, 10, 20, 0.96); display: none; flex-direction: column; padding: 16px;
+    .phone-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #16213e;
     }
-    .modal-card {
-      flex: 1; display: flex; flex-direction: column; gap: 10px;
-      background: #141e36; border: 2px solid #529cff; border-radius: 16px; padding: 14px; color: #fff;
+    .close-btn {
+      background: #d62828;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .modal-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .modal-title { font-size: 18px; font-weight: 800; color: #fff0a5; }
-    .btn-close { background: #cc333b; padding: 8px 12px; }
-    .page-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .btn-page { background: #2e5cad; padding: 8px 12px; }
-    .page-info { font-size: 14px; font-weight: 700; color: #d6e4ff; }
-    .lvl-grid {
-      flex: 1; overflow-y: auto; touch-action: pan-y;
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding-right: 2px;
+    .call-card {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
     }
-    .lvl-btn {
-      padding: 10px 6px; border-radius: 10px; font-size: 13px; line-height: 1.25;
-      background: #2e3857; border: 2px solid #7387b8;
+    .call-card:active {
+      transform: scale(0.97);
     }
-    .lvl-curr { background: #248f4d; border-color: #bfffd1; }
-    .lvl-3star { background: #b88514; border-color: #ffe059; }
-    .lvl-some-star { background: #2961bd; border-color: #a6d6ff; }
+    .btn-car { background: linear-gradient(90deg, #1666ff, #3b82f6); }
+    .btn-bike { background: linear-gradient(90deg, #00995e, #10b981); }
+    .btn-heli { background: linear-gradient(90deg, #d9480f, #f97316); }
+    .btn-sound {
+      background: #1e293b;
+      justify-content: center;
+      margin-bottom: 0;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
+
+  <div id="hudTop">
+    <div class="pill" id="scorePill">SCORE: 0 | COINS: 0</div>
+    <div class="pill">FREE PLAY</div>
+  </div>
+
+  <div id="statusBanner">Screen par drag kari Tiger feravo • PHONE dabavo!</div>
+
+  <button id="phoneBtn">📱 PHONE CALL</button>
+
+  <div id="phoneModal">
+    <div class="phone-header">
+      <span class="phone-title">🐅 TIGER ROYAL PHONE</span>
+      <button class="close-btn" id="closePhoneBtn">✕</button>
+    </div>
+    <button class="call-card btn-car" data-vehicle="car">
+      <span>🚗 CALL ROYAL CAR</span>
+      <span>CALL ▶</span>
+    </button>
+    <button class="call-card btn-bike" data-vehicle="bike">
+      <span>🏍️ CALL SUPER BIKE</span>
+      <span>CALL ▶</span>
+    </button>
+    <button class="call-card btn-heli" data-vehicle="helicopter">
+      <span>🚁 CALL HELICOPTER</span>
+      <span>CALL ▶</span>
+    </button>
+    <button class="call-card btn-sound" id="soundToggleBtn">🔊 SOUND: ON</button>
+  </div>
+
   <canvas id="gameCanvas"></canvas>
 
-  <div class="hud" id="hud">
-    <div class="hud-card" id="infoLabel">Lv.1/1500 | બાકી: 0 | Score: 0</div>
-    <div class="btn-row">
-      <button class="btn-restart" id="restartBtn">↻ Restart</button>
-      <button class="btn-next" id="nextBtn">▶ Next</button>
-      <button class="btn-levels" id="levelsBtn">☰ Levels</button>
-      <button class="btn-lv1" id="lv1Btn">Lv.1</button>
-    </div>
-    <div class="banner" id="statusBanner"></div>
-    <div class="stars-big" id="starsBig"></div>
-  </div>
-
-  <div id="logoScreen">
-    <div class="logo-box">
-      <div class="logo-badge">AA</div>
-      <div class="logo-title">AA PUZZLE</div>
-      <div class="logo-sub">1500 Levels • Test Build</div>
-      <button class="btn-play-main" id="logoPlayBtn">PLAY (Lv.1)</button>
-    </div>
-  </div>
-
-  <div id="levelModal">
-    <div class="modal-card">
-      <div class="modal-top">
-        <div class="modal-title">Select Level (1–1500)</div>
-        <button class="btn-close" id="closeModalBtn">✕ Close</button>
-      </div>
-      <div class="page-bar">
-        <button class="btn-page" id="prevPageBtn">◀ Prev</button>
-        <div class="page-info" id="pageInfo">Levels 1 – 24</div>
-        <button class="btn-page" id="nextPageBtn">Next ▶</button>
-      </div>
-      <div class="lvl-grid" id="lvlGrid"></div>
-    </div>
-  </div>
-
   <script>
-    const GRID_COLS = 14;
-    const GRID_ROWS = 24;
-    const CELL_SIZE = 48;
-    const MAX_LEVELS = 1500;
-    const LEVELS_PER_PAGE = 24;
-    const STORAGE_KEY = "aa_game_web_save_v1";
+    // ============================================================
+    // A&A GAME - ASLI TIGER + PHONE CALL SYSTEM (GITHUB index.html)
+    // 100% Free Play | No Real Money | No Autopay | Easy Delete/Off
+    // ============================================================
 
-    const THEMES = [
-      { bg: "#f2f7fc", dot: "#b8c4d9", line: "#1a75f2" },
-      { bg: "#171c2e", dot: "#405275", line: "#1fdba8" },
-      { bg: "#fcf2de", dot: "#ccb08a", line: "#eb5238" },
-      { bg: "#211738", dot: "#59428a", line: "#fab329" },
-      { bg: "#e8f7ef", dot: "#8fc7ab", line: "#1f9e5c" },
-      { bg: "#faeBF2", dot: "#cc99b3", line: "#c73394" }
-    ];
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
 
-    const DIRS = [
-      { x: 1, y: 0 },
-      { x: -1, y: 0 },
-      { x: 0, y: 1 },
-      { x: 0, y: -1 }
-    ];
+    const scorePill = document.getElementById('scorePill');
+    const statusBanner = document.getElementById('statusBanner');
+    const phoneBtn = document.getElementById('phoneBtn');
+    const phoneModal = document.getElementById('phoneModal');
+    const closePhoneBtn = document.getElementById('closePhoneBtn');
+    const soundToggleBtn = document.getElementById('soundToggleBtn');
 
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
+    let width = window.innerWidth;
+    let height = window.innerHeight;
 
-    const infoLabel = document.getElementById("infoLabel");
-    const restartBtn = document.getElementById("restartBtn");
-    const nextBtn = document.getElementById("nextBtn");
-    const levelsBtn = document.getElementById("levelsBtn");
-    const lv1Btn = document.getElementById("lv1Btn");
-    const statusBanner = document.getElementById("statusBanner");
-    const starsBig = document.getElementById("starsBig");
-
-    const logoScreen = document.getElementById("logoScreen");
-    const logoPlayBtn = document.getElementById("logoPlayBtn");
-
-    const levelModal = document.getElementById("levelModal");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const prevPageBtn = document.getElementById("prevPageBtn");
-    const nextPageBtn = document.getElementById("nextPageBtn");
-    const pageInfo = document.getElementById("pageInfo");
-    const lvlGrid = document.getElementById("lvlGrid");
-
-    let currentLvl = 1;
-    let totalScore = 0;
-    let levelStars = {}; // "1" -> 0..3
-    let themeIdx = 0;
-    let patternMode = 0;
-    let arrows = [];
-    let occupied = {};
-    let movesUsed = 0;
-    let levelDone = false;
-    let earnedStarsShown = 0;
-    let lvlSelectPage = 0;
-
-    let camPos = { x: GRID_COLS * CELL_SIZE * 0.5, y: GRID_ROWS * CELL_SIZE * 0.5 };
-    let camZoom = 0.85;
-    let isDragging = false;
-    let dragMoved = false;
-    let lastPos = { x: 0, y: 0 };
-    let audioCtx = null;
-
-    function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-
-    function loadProgress() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const d = JSON.parse(raw);
-          currentLvl = clamp(parseInt(d.currentLvl || 1, 10), 1, MAX_LEVELS);
-          totalScore = Math.max(0, parseInt(d.totalScore || 0, 10));
-          levelStars = (d.levelStars && typeof d.levelStars === "object") ? d.levelStars : {};
-        }
-      } catch (e) {}
+    function resizeCanvas() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
     }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
 
-    function saveProgress() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          currentLvl, totalScore, levelStars
-        }));
-      } catch (e) {}
-    }
+    // Saved progress (localStorage)
+    let score = parseInt(localStorage.getItem('aa_tiger_web_score') || '0', 10);
+    let coinsCount = parseInt(localStorage.getItem('aa_tiger_web_coins') || '0', 10);
+    let soundEnabled = true;
 
-    function getStar(lv) {
-      return clamp(parseInt(levelStars[String(lv)] || 0, 10), 0, 3);
-    }
+    // Tiger State
+    const tiger = {
+      x: width * 0.5,
+      y: height * 0.55,
+      speed: 260,
+      facing: 1, // 1 = right, -1 = left
+      walkPhase: 0
+    };
 
-    function setStar(lv, st) {
-      levelStars[String(lv)] = clamp(st, 0, 3);
-    }
+    // Summoned Vehicle State: "none" | "car" | "bike" | "helicopter"
+    let activeVehicle = 'none';
+    const vehicle = {
+      x: tiger.x + 105,
+      y: tiger.y + 8,
+      targetX: tiger.x + 105,
+      targetY: tiger.y + 8
+    };
 
-    function playBumpFeedback() {
-      try { if (navigator.vibrate) navigator.vibrate(70); } catch (e) {}
-      try {
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
-        }
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
-        if (audioCtx) {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = "square";
-          osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(75, audioCtx.currentTime + 0.18);
-          gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.19);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.2);
-        }
-      } catch (e) {}
-    }
-
-    function syncLevelSettings() {
-      currentLvl = clamp(currentLvl, 1, MAX_LEVELS);
-      themeIdx = Math.floor((currentLvl - 1) / 4) % THEMES.length;
-      patternMode = Math.floor((currentLvl - 1) / 2) % 6;
-      logoPlayBtn.textContent = "PLAY (Lv." + currentLvl + ")";
-      saveProgress();
-    }
-
-    function keyOf(x, y) { return x + "," + y; }
-    function isOccupied(x, y) { return Object.prototype.hasOwnProperty.call(occupied, keyOf(x, y)); }
-
-    function canArrowEscape(a) {
-      const head = a.cells[a.cells.length - 1];
-      let px = head.x + a.dir.x;
-      let py = head.y + a.dir.y;
-      while (px >= 0 && px < GRID_COLS && py >= 0 && py < GRID_ROWS) {
-        if (isOccupied(px, py)) return false;
-        px += a.dir.x;
-        py += a.dir.y;
-      }
-      return true;
-    }
-
-    function generateLevel(lvlNum) {
-      arrows = [];
-      occupied = {};
-      movesUsed = 0;
-      levelDone = false;
-      earnedStarsShown = 0;
-      nextBtn.style.display = "none";
-      statusBanner.style.display = "none";
-      starsBig.style.display = "none";
-
-      const targetCount = Math.min(26 + Math.floor(lvlNum * 0.12), 65);
-      let seed = (lvlNum * 104729 + (Date.now() % 9973)) >>> 0;
-      function rand() {
-        seed = (seed * 1664525 + 1013904223) >>> 0;
-        return seed / 4294967296;
-      }
-      function randInt(min, max) {
-        return Math.floor(rand() * (max - min + 1)) + min;
-      }
-
-      let attempts = 0;
-      const maxAttempts = targetCount * 350;
-
-      while (arrows.length < targetCount && attempts < maxAttempts) {
-        attempts++;
-        let minLen = 4, maxLen = 8, turnChance = 0.65;
-        if (patternMode === 0) { minLen = 4; maxLen = 7; turnChance = 0.65; }
-        else if (patternMode === 1) { minLen = 4; maxLen = 8; turnChance = 0.78; }
-        else if (patternMode === 2) { minLen = 6; maxLen = 10; turnChance = 0.55; }
-        else if (patternMode === 3) { minLen = 5; maxLen = 9; turnChance = 0.82; }
-        else if (patternMode === 4) { minLen = 4; maxLen = 7; turnChance = 0.60; }
-        else { minLen = 5; maxLen = 9; turnChance = 0.75; }
-
-        const length = randInt(minLen, maxLen);
-        const dir = DIRS[randInt(0, DIRS.length - 1)];
-        const start = { x: randInt(1, GRID_COLS - 2), y: randInt(3, GRID_ROWS - 2) };
-
-        const cells = [start];
-        let curr = { x: start.x, y: start.y };
-        let currDir = { x: dir.x, y: dir.y };
-        let ok = true;
-        const spiralSign = rand() < 0.5 ? 1 : -1;
-
-        for (let step = 1; step < length; step++) {
-          let stepDir = { x: currDir.x, y: currDir.y };
-          let shouldTurn = false;
-          if (patternMode === 3 && step % 2 === 0) {
-            shouldTurn = true;
-            stepDir = { x: -currDir.y * spiralSign, y: currDir.x * spiralSign };
-          } else if ((step === 2 || step === 4) && rand() < turnChance) {
-            shouldTurn = true;
-            let perp = { x: -currDir.y, y: currDir.x };
-            if (rand() < 0.5) perp = { x: -perp.x, y: -perp.y };
-            stepDir = perp;
-          }
-
-          curr = { x: curr.x + stepDir.x, y: curr.y + stepDir.y };
-          if (curr.x < 0 || curr.x >= GRID_COLS || curr.y < 3 || curr.y >= GRID_ROWS) { ok = false; break; }
-          if (isOccupied(curr.x, curr.y)) { ok = false; break; }
-          cells.push(curr);
-          if (shouldTurn) currDir = stepDir;
-        }
-        if (!ok) continue;
-
-        const head = cells[cells.length - 1];
-        let cx = head.x + dir.x;
-        let cy = head.y + dir.y;
-        let pathClear = true;
-        while (cx >= 0 && cx < GRID_COLS && cy >= 0 && cy < GRID_ROWS) {
-          if (isOccupied(cx, cy)) { pathClear = false; break; }
-          cx += dir.x;
-          cy += dir.y;
-        }
-        if (!pathClear) continue;
-
-        const id = arrows.length;
-        for (const c of cells) occupied[keyOf(c.x, c.y)] = id;
-
-        const baseHue = ((id % 9) * 40 + lvlNum * 17) % 360;
-        const col = `hsl(${baseHue}, 82%, 56%)`;
-        arrows.push({
-          id, cells, dir: { x: dir.x, y: dir.y }, color: col,
-          active: true, bump: 0
+    // Collectible Gold Coins
+    let coins = [];
+    function spawnCoins(count = 7) {
+      while (coins.length < count) {
+        coins.push({
+          x: 60 + Math.random() * Math.max(120, width - 120),
+          y: 120 + Math.random() * Math.max(160, height - 240),
+          pulse: Math.random() * Math.PI * 2
         });
       }
+    }
+    spawnCoins(7);
 
-      let freeCount = arrows.filter(canArrowEscape).length;
-      if (freeCount < 4 && arrows.length > 0) {
-        for (const a of arrows) {
-          if (freeCount >= 5) break;
-          if (!canArrowEscape(a)) {
-            const head = a.cells[a.cells.length - 1];
-            for (const d of DIRS) {
-              let px = head.x + d.x, py = head.y + d.y, clear = true;
-              while (px >= 0 && px < GRID_COLS && py >= 0 && py < GRID_ROWS) {
-                if (isOccupied(px, py)) { clear = false; break; }
-                px += d.x; py += d.y;
-              }
-              if (clear) { a.dir = { x: d.x, y: d.y }; freeCount++; break; }
-            }
-          }
+    // Web Audio Sound + Vibration
+    let audioCtx = null;
+    function playTone(startFreq, endFreq, duration = 0.16) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         }
-      }
-      updateHud();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(startFreq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), audioCtx.currentTime + duration);
+
+        gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
     }
 
-    function updateHud() {
-      const left = arrows.filter(a => a.active).length;
-      infoLabel.textContent = `Lv.${currentLvl}/${MAX_LEVELS} | બાકી: ${left} | Score: ${totalScore}`;
-    }
-
-    function onLevelComplete() {
-      if (arrows.some(a => a.active)) return;
-      levelDone = true;
-      const completed = currentLvl;
-
-      let stars = 3;
-      if (movesUsed > arrows.length + 8) stars = 2;
-      if (movesUsed > arrows.length + 18) stars = 1;
-      earnedStarsShown = stars;
-
-      if (stars > getStar(completed)) setStar(completed, stars);
-
-      let pts = stars * 100;
-      const notes = [];
-      if (completed % 4 === 0) { pts += 500; notes.push("Surprise +500 Score!"); }
-      if (completed % 5 === 0) { notes.push("Ad Checkpoint (Lv." + completed + ")"); }
-
-      totalScore += pts;
-      if (currentLvl < MAX_LEVELS) currentLvl = currentLvl + 1;
-      saveProgress();
-      updateHud();
-
-      nextBtn.style.display = "inline-block";
-      if (notes.length > 0) {
-        statusBanner.textContent = notes.join(" | ");
-        statusBanner.style.display = "block";
-      }
-      starsBig.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
-      starsBig.style.display = "block";
-    }
-
-    function tryTap(clientX, clientY) {
-      if (levelDone) return;
-      const rect = canvas.getBoundingClientRect();
-      const sx = clientX - rect.left;
-      const sy = clientY - rect.top;
-      const wx = (sx - rect.width * 0.5) / camZoom + camPos.x;
-      const wy = (sy - rect.height * 0.5) / camZoom + camPos.y;
-      const gx = Math.floor(wx / CELL_SIZE);
-      const gy = Math.floor(wy / CELL_SIZE);
-
-      if (!isOccupied(gx, gy)) return;
-      const a = arrows[occupied[keyOf(gx, gy)]];
-      if (!a || !a.active) return;
-
-      if (canArrowEscape(a)) {
-        a.active = false;
-        for (const c of a.cells) delete occupied[keyOf(c.x, c.y)];
-        movesUsed++;
-        updateHud();
-        onLevelComplete();
-      } else {
-        a.bump = 1.0;
-        movesUsed++;
-        updateHud();
-        playBumpFeedback();
+    function vibrateDevice(ms = 60) {
+      if (navigator.vibrate) {
+        navigator.vibrate(ms);
       }
     }
 
-    function resize() {
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function updateHUD() {
+      scorePill.textContent = `SCORE: ${score} | COINS: ${coinsCount}`;
+      localStorage.setItem('aa_tiger_web_score', String(score));
+      localStorage.setItem('aa_tiger_web_coins', String(coinsCount));
+    }
+    updateHUD();
+
+    // Phone UI Events
+    phoneBtn.addEventListener('click', () => {
+      const opening = phoneModal.style.display !== 'block';
+      phoneModal.style.display = opening ? 'block' : 'none';
+      playTone(opening ? 760 : 520, opening ? 1040 : 380, 0.12);
+      vibrateDevice(50);
+    });
+
+    closePhoneBtn.addEventListener('click', () => {
+      phoneModal.style.display = 'none';
+      playTone(520, 380, 0.1);
+    });
+
+    soundToggleBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundToggleBtn.textContent = soundEnabled ? '🔊 SOUND: ON' : '🔇 SOUND: OFF';
+      if (soundEnabled) playTone(800, 1100, 0.12);
+    });
+
+    document.querySelectorAll('.call-card[data-vehicle]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const vType = btn.getAttribute('data-vehicle');
+        summonVehicle(vType);
+      });
+    });
+
+    function summonVehicle(vType) {
+      activeVehicle = vType;
+      phoneModal.style.display = 'none';
+
+      // Start vehicle from edge of screen and drive/fly right next to Tiger
+      const startSide = tiger.x > width * 0.5 ? -100 : width + 100;
+      vehicle.x = startSide;
+      vehicle.y = vType === 'helicopter' ? Math.max(110, tiger.y - 75) : tiger.y + 8;
+
+      score += 10;
+      updateHUD();
+      statusBanner.textContent = `📞 ${vType.toUpperCase()} call kari — Tiger ni pas aavi gayu!`;
+
+      // Phone ring + arrival sound + vibration
+      playTone(880, 1320, 0.22);
+      vibrateDevice(120);
     }
 
-    let lastTime = performance.now();
-    function loop(now) {
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
+    // Touch & Mouse Drag Movement
+    let isDragging = false;
+    let dragTarget = null;
 
-      for (const a of arrows) {
-        if (a.bump > 0) a.bump = Math.max(0, a.bump - dt * 3.5);
-      }
+    canvas.addEventListener('pointerdown', (e) => {
+      if (phoneModal.style.display === 'block') return;
+      isDragging = true;
+      dragTarget = { x: e.clientX, y: e.clientY };
+    });
 
-      const th = THEMES[themeIdx];
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      ctx.fillStyle = th.bg;
-      ctx.fillRect(0, 0, w, h);
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      dragTarget = { x: e.clientX, y: e.clientY };
+    });
 
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+      dragTarget = null;
+    });
+
+    // ============================================================
+    // REALISTIC-STYLE ASLI TIGER DRAWING (WITH STRIPES, FUR, EARS, TAIL)
+    // ============================================================
+    function drawAsliTiger(x, y, facing, walkPhase) {
       ctx.save();
-      ctx.translate(w * 0.5, h * 0.5);
-      ctx.scale(camZoom, camZoom);
-      ctx.translate(-camPos.x, -camPos.y);
+      ctx.translate(x, y);
+      ctx.scale(facing, 1);
 
-      ctx.fillStyle = th.dot;
-      for (let x = 0; x < GRID_COLS; x++) {
-        for (let y = 0; y < GRID_ROWS; y++) {
-          ctx.beginPath();
-          ctx.arc((x + 0.5) * CELL_SIZE, (y + 0.5) * CELL_SIZE, 2.8, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
+      const legSwing = Math.sin(walkPhase) * 9;
 
-      for (const a of arrows) {
-        if (!a.active) continue;
-        const slideT = Math.sin(a.bump * Math.PI);
-        const ox = a.dir.x * CELL_SIZE * 0.36 * slideT;
-        const oy = a.dir.y * CELL_SIZE * 0.36 * slideT;
+      // Ground Shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, 34, 44, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
 
-        ctx.strokeStyle = a.color;
-        ctx.lineWidth = 4.5;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
+      // Curved Striped Tail
+      ctx.strokeStyle = '#e86a17';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-34, 2);
+      ctx.quadraticCurveTo(-64, -14 + Math.sin(walkPhase * 0.6) * 6, -56, -34);
+      ctx.stroke();
+
+      // Tail Black Rings & Tip
+      ctx.strokeStyle = '#1b1412';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(-48, -8);
+      ctx.lineTo(-43, -13);
+      ctx.moveTo(-57, -22);
+      ctx.lineTo(-51, -25);
+      ctx.stroke();
+
+      // Back Legs
+      ctx.fillStyle = '#c9530c';
+      ctx.beginPath();
+      ctx.roundRect(-28 - legSwing * 0.6, 10, 12, 24, 6);
+      ctx.roundRect(14 + legSwing * 0.6, 10, 12, 24, 6);
+      ctx.fill();
+
+      // Muscular Tiger Body (Rich Orange-Gold Fur Gradient)
+      const bodyGrad = ctx.createLinearGradient(0, -18, 0, 22);
+      bodyGrad.addColorStop(0, '#ff8811');
+      bodyGrad.addColorStop(0.65, '#f26419');
+      bodyGrad.addColorStop(1, '#fff3e0');
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 38, 21, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // White Belly Patch
+      ctx.fillStyle = '#fff8eb';
+      ctx.beginPath();
+      ctx.ellipse(2, 14, 26, 8, 0, 0, Math.PI);
+      ctx.fill();
+
+      // Realistic Vertical Tiger Stripes on Body
+      ctx.fillStyle = '#1d1411';
+      const stripeXs = [-22, -11, 0, 11, 21];
+      stripeXs.forEach((sx, idx) => {
         ctx.beginPath();
-        for (let i = 0; i < a.cells.length; i++) {
-          const px = (a.cells[i].x + 0.5) * CELL_SIZE + ox;
-          const py = (a.cells[i].y + 0.5) * CELL_SIZE + oy;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-
-        const head = a.cells[a.cells.length - 1];
-        const cx = (head.x + 0.5) * CELL_SIZE + ox;
-        const cy = (head.y + 0.5) * CELL_SIZE + oy;
-        const dx = a.dir.x, dy = a.dir.y;
-        const px = -dy, py = dx;
-        const tipX = cx + dx * CELL_SIZE * 0.44;
-        const tipY = cy + dy * CELL_SIZE * 0.44;
-        const leftX = cx - dx * CELL_SIZE * 0.20 + px * CELL_SIZE * 0.22;
-        const leftY = cy - dy * CELL_SIZE * 0.20 + py * CELL_SIZE * 0.22;
-        const rightX = cx - dx * CELL_SIZE * 0.20 - px * CELL_SIZE * 0.22;
-        const rightY = cy - dy * CELL_SIZE * 0.20 - py * CELL_SIZE * 0.22;
-
-        ctx.fillStyle = a.color;
-        ctx.beginPath();
-        ctx.moveTo(tipX, tipY);
-        ctx.lineTo(leftX, leftY);
-        ctx.lineTo(rightX, rightY);
+        ctx.moveTo(sx - 3, -15);
+        ctx.lineTo(sx + 3, -15);
+        ctx.lineTo(sx + (idx % 2 === 0 ? 1 : -1), 11);
         ctx.closePath();
         ctx.fill();
+      });
+
+      // Front Legs
+      ctx.fillStyle = '#f26419';
+      ctx.beginPath();
+      ctx.roundRect(-20 + legSwing, 12, 13, 24, 6);
+      ctx.roundRect(18 - legSwing, 12, 13, 24, 6);
+      ctx.fill();
+
+      // Paws
+      ctx.fillStyle = '#fff5e4';
+      ctx.beginPath();
+      ctx.ellipse(-13 + legSwing, 34, 8, 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(25 - legSwing, 34, 8, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Tiger Head & Mane
+      const hx = 34;
+      const hy = -12;
+
+      // Ears (with white spot behind)
+      ctx.fillStyle = '#1d1411';
+      ctx.beginPath();
+      ctx.arc(hx - 12, hy - 18, 8, 0, Math.PI * 2);
+      ctx.arc(hx + 6, hy - 18, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ff8811';
+      ctx.beginPath();
+      ctx.arc(hx - 11, hy - 17, 5, 0, Math.PI * 2);
+      ctx.arc(hx + 5, hy - 17, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main Head
+      ctx.fillStyle = '#ff8514';
+      ctx.beginPath();
+      ctx.arc(hx, hy, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // White Cheek Fur
+      ctx.fillStyle = '#fff7e8';
+      ctx.beginPath();
+      ctx.ellipse(hx + 3, hy + 7, 15, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Forehead Stripes
+      ctx.strokeStyle = '#1d1411';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(hx - 6, hy - 15);
+      ctx.lineTo(hx + 4, hy - 15);
+      ctx.moveTo(hx - 4, hy - 10);
+      ctx.lineTo(hx + 3, hy - 10);
+      ctx.stroke();
+
+      // Sharp Amber Eyes
+      ctx.fillStyle = '#ffd166';
+      ctx.beginPath();
+      ctx.arc(hx + 7, hy - 4, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(hx + 8, hy - 4, 2.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pink-Black Nose
+      ctx.fillStyle = '#d94e67';
+      ctx.beginPath();
+      ctx.moveTo(hx + 17, hy + 2);
+      ctx.lineTo(hx + 23, hy + 5);
+      ctx.lineTo(hx + 17, hy + 8);
+      ctx.closePath();
+      ctx.fill();
+
+      // Whiskers
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(hx + 16, hy + 7);
+      ctx.lineTo(hx + 32, hy + 4);
+      ctx.moveTo(hx + 16, hy + 10);
+      ctx.lineTo(hx + 32, hy + 12);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // ============================================================
+    // DRAW SUMMONED VEHICLES (CAR, BIKE, HELICOPTER)
+    // ============================================================
+    function drawVehicle(type, vx, vy, timeSec) {
+      ctx.save();
+      ctx.translate(vx, vy);
+
+      if (type === 'car') {
+        // Shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath();
+        ctx.ellipse(0, 22, 54, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Royal Sports Car Body
+        ctx.fillStyle = '#1666ff';
+        ctx.beginPath();
+        ctx.roundRect(-52, -8, 104, 24, 10);
+        ctx.fill();
+
+        ctx.fillStyle = '#60a5fa';
+        ctx.beginPath();
+        ctx.roundRect(-30, -24, 56, 18, 8);
+        ctx.fill();
+
+        // Gold Stripe
+        ctx.fillStyle = '#ffd166';
+        ctx.fillRect(-48, 2, 96, 4);
+
+        // Wheels
+        ctx.fillStyle = '#111827';
+        ctx.beginPath();
+        ctx.arc(-30, 16, 11, 0, Math.PI * 2);
+        ctx.arc(30, 16, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.arc(-30, 16, 5, 0, Math.PI * 2);
+        ctx.arc(30, 16, 5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (type === 'bike') {
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath();
+        ctx.ellipse(0, 22, 42, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Wheels
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(-26, 12, 12, 0, Math.PI * 2);
+        ctx.arc(26, 12, 12, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Super Bike Frame
+        ctx.strokeStyle = '#10b981';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-26, 12);
+        ctx.lineTo(-4, -8);
+        ctx.lineTo(26, 12);
+        ctx.moveTo(-4, -8);
+        ctx.lineTo(14, -20);
+        ctx.stroke();
+      } else if (type === 'helicopter') {
+        const hover = Math.sin(timeSec * 6) * 7;
+        ctx.translate(0, hover);
+
+        // Cabin
+        ctx.fillStyle = '#ea580c';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 44, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glass Cockpit
+        ctx.fillStyle = '#bae6fd';
+        ctx.beginPath();
+        ctx.ellipse(18, -3, 20, 13, 0, -Math.PI * 0.4, Math.PI * 0.4);
+        ctx.fill();
+
+        // Tail Boom & Fin
+        ctx.fillStyle = '#c2410c';
+        ctx.fillRect(-74, -5, 34, 9);
+        ctx.fillRect(-78, -16, 9, 24);
+
+        // Spinning Rotor
+        const bladeW = 34 + Math.sin(timeSec * 36) * 30;
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, -22);
+        ctx.lineTo(0, -30);
+        ctx.moveTo(-bladeW, -30);
+        ctx.lineTo(bladeW, -30);
+        ctx.stroke();
       }
 
       ctx.restore();
+    }
+
+    // ============================================================
+    // MAIN GAME LOOP
+    // ============================================================
+    let lastTime = performance.now();
+
+    function loop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      const timeSec = now / 1000;
+
+      // Move Tiger toward finger/mouse drag
+      if (dragTarget) {
+        const dx = dragTarget.x - tiger.x;
+        const dy = dragTarget.y - tiger.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 8) {
+          const speedBoost = activeVehicle === 'car' ? 1.45 : (activeVehicle === 'helicopter' ? 1.35 : (activeVehicle === 'bike' ? 1.25 : 1.0));
+          const step = tiger.speed * speedBoost * dt;
+          tiger.x += (dx / dist) * Math.min(step, dist);
+          tiger.y += (dy / dist) * Math.min(step, dist);
+          tiger.facing = dx >= 0 ? 1 : -1;
+          tiger.walkPhase += dt * 14;
+        }
+      }
+
+      // Clamp Tiger inside playable courtyard
+      tiger.x = Math.max(55, Math.min(width - 55, tiger.x));
+      tiger.y = Math.max(115, Math.min(height - 105, tiger.y));
+
+      // Smoothly bring summoned vehicle right next to Tiger
+      if (activeVehicle !== 'none') {
+        const offsetX = tiger.x > width - 170 ? -105 : 105;
+        const offsetY = activeVehicle === 'helicopter' ? -68 : 10;
+        vehicle.targetX = tiger.x + offsetX;
+        vehicle.targetY = Math.max(100, tiger.y + offsetY);
+
+        vehicle.x += (vehicle.targetX - vehicle.x) * Math.min(1, dt * 6.5);
+        vehicle.y += (vehicle.targetY - vehicle.y) * Math.min(1, dt * 6.5);
+      }
+
+      // Collect Gold Coins
+      let collected = false;
+      for (let i = coins.length - 1; i >= 0; i--) {
+        const c = coins[i];
+        c.pulse += dt * 5;
+        const dTiger = Math.hypot(tiger.x - c.x, tiger.y - c.y);
+        const dVeh = activeVehicle !== 'none' ? Math.hypot(vehicle.x - c.x, vehicle.y - c.y) : 999;
+
+        if (dTiger < 48 || dVeh < 52) {
+          coins.splice(i, 1);
+          coinsCount += 1;
+          score += 25;
+          collected = true;
+          playTone(840, 1280, 0.12);
+          vibrateDevice(45);
+        }
+      }
+      if (collected) {
+        spawnCoins(7);
+        updateHUD();
+      }
+
+      // Draw Royal Courtyard Background
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, height);
+      bgGrad.addColorStop(0, '#eef5ff');
+      bgGrad.addColorStop(1, '#dce8f8');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Courtyard Border
+      ctx.strokeStyle = '#c59b27';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(14, 100, width - 28, height - 195);
+
+      // Draw Coins
+      coins.forEach(c => {
+        const r = 13 + Math.sin(c.pulse) * 2;
+        ctx.fillStyle = '#ffb703';
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffe169';
+        ctx.beginPath();
+        ctx.arc(c.x - 3, c.y - 3, r * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Draw Vehicle & Asli Tiger
+      if (activeVehicle !== 'none') {
+        drawVehicle(activeVehicle, vehicle.x, vehicle.y, timeSec);
+      }
+      drawAsliTiger(tiger.x, tiger.y, tiger.facing, tiger.walkPhase);
+
       requestAnimationFrame(loop);
     }
 
-    function maxPage() { return Math.max(0, Math.floor((MAX_LEVELS - 1) / LEVELS_PER_PAGE)); }
-    function rebuildGrid() {
-      lvlGrid.innerHTML = "";
-      const start = lvlSelectPage * LEVELS_PER_PAGE + 1;
-      const end = Math.min(MAX_LEVELS, start + LEVELS_PER_PAGE - 1);
-      pageInfo.textContent = `Levels ${start} – ${end}`;
-      for (let lv = start; lv <= end; lv++) {
-        const st = getStar(lv);
-        const btn = document.createElement("button");
-        btn.className = "lvl-btn " + (lv === currentLvl ? "lvl-curr" : (st >= 3 ? "lvl-3star" : (st > 0 ? "lvl-some-star" : "")));
-        btn.textContent = `Lv.${lv}\n` + "★".repeat(st) + "☆".repeat(3 - st);
-        btn.onclick = () => {
-          currentLvl = lv;
-          levelModal.style.display = "none";
-          restartLevel();
-        };
-        lvlGrid.appendChild(btn);
-      }
-    }
-
-    function restartLevel() {
-      camPos = { x: GRID_COLS * CELL_SIZE * 0.5, y: GRID_ROWS * CELL_SIZE * 0.5 };
-      syncLevelSettings();
-      generateLevel(currentLvl);
-    }
-
-    canvas.addEventListener("pointerdown", (e) => {
-      if (logoScreen.style.display !== "none" || levelModal.style.display === "flex") return;
-      isDragging = true; dragMoved = false;
-      lastPos = { x: e.clientX, y: e.clientY };
-    });
-    window.addEventListener("pointermove", (e) => {
-      if (!isDragging) return;
-      const dx = (e.clientX - lastPos.x) / camZoom;
-      const dy = (e.clientY - lastPos.y) / camZoom;
-      if (Math.hypot(dx, dy) > 4) dragMoved = true;
-      lastPos = { x: e.clientX, y: e.clientY };
-      camPos.x = clamp(camPos.x - dx, 0, GRID_COLS * CELL_SIZE);
-      camPos.y = clamp(camPos.y - dy, 0, GRID_ROWS * CELL_SIZE);
-    });
-    window.addEventListener("pointerup", (e) => {
-      if (!isDragging) return;
-      if (!dragMoved) tryTap(e.clientX, e.clientY);
-      isDragging = false;
-    });
-    canvas.addEventListener("wheel", (e) => {
-      e.preventDefault();
-      camZoom = clamp(camZoom * (e.deltaY < 0 ? 1.1 : 0.9), 0.45, 2.4);
-    }, { passive: false });
-
-    logoPlayBtn.onclick = () => { logoScreen.style.display = "none"; };
-    restartBtn.onclick = restartLevel;
-    nextBtn.onclick = () => { currentLvl = (currentLvl % MAX_LEVELS) + 1; restartLevel(); };
-    lv1Btn.onclick = () => { currentLvl = 1; restartLevel(); };
-    levelsBtn.onclick = () => {
-      lvlSelectPage = clamp(Math.floor((currentLvl - 1) / LEVELS_PER_PAGE), 0, maxPage());
-      rebuildGrid();
-      levelModal.style.display = "flex";
-    };
-    closeModalBtn.onclick = () => { levelModal.style.display = "none"; };
-    prevPageBtn.onclick = () => { lvlSelectPage = Math.max(0, lvlSelectPage - 1); rebuildGrid(); };
-    nextPageBtn.onclick = () => { lvlSelectPage = Math.min(maxPage(), lvlSelectPage + 1); rebuildGrid(); };
-
-    window.addEventListener("resize", resize);
-    resize();
-    loadProgress();
-    restartLevel();
     requestAnimationFrame(loop);
   </script>
 </body>
